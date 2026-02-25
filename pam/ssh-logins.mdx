@@ -24,3 +24,103 @@ After you're done with filling in the options, click on `Save` and your SSH Logi
 From the image above, this page will list the servers/instances that you can SSH into them.
 For example, in the image above, there's a Test Server listed. For you to SSH into it, click on the `desktop` icon on the far right of that row.
 This will prompt a 2FA request from your mobile device. You can proceed to accept the request for the login process to continue.
+
+## Setup SSSD on SSH Login resources on PAM
+On the target server that you're intending to be able to SSH into it using LDAP credentials:
+
+1. Install SSSD on the Ubuntu target server
+
+```bash
+sudo apt update
+sudo apt install sssd sssd-tools sssd-ldap ldap-utils
+```
+
+2. Secure the LDAP Certificates (Google Certs)
+Move your certificates and keys to the target server and then assign them their correct permissions.
+SSSD is strict and will intentionally fail to start if these files are readable by anyone other than root
+
+Move the files into the `/var/` directory
+
+```bash
+sudo cp /path/to/pem_file /var/path/to/pem_file
+sudo cp /path/to/root_pem_file /var/path/to/root_pem_file
+sudo cp /path/to/crt_file /var/path/to/crt_file
+sudo cp /path/to/key_file /var/path/to/key_file
+```
+
+Change the permissions of the files you've copied to 600
+
+```bash
+chmod 600 /path/to/filename
+```
+
+3. Configure SSSD
+Now we tell SSSD how to talk to Google LDAP using these certificates
+Create a `sssd.conf` file and set its permissions to 600
+
+```bash
+sudo touch /etc/sssd/sssd.conf
+sudo chmod 600 /etc/sssd/sssd.conf
+```
+
+Add the following to the `sssd.conf` file:
+
+```conf
+[sssd]
+debug_level = 9
+domains = wizglobal.co.ke
+
+[domain/wizglobal.co.ke]
+# Server and TLS information
+# ldap_library_debug_levl = -1
+ldap_tls_cacert = /var/google-ldap-root.pem
+ldap_tls_cert = /var/google-ldap.crt
+ldap_tls_key = /var/google-ldap.key
+ldap_uri = ldaps://ldap.google.com
+
+# LDAP Schema and other information
+ldap_search_base = dc=wizglobal,dc=co,dc=ke
+id_provider = ldap
+auth_provider = ldap
+access_provider = simple
+ldap_schema = rfc2307bis
+ldap_user_uuid = entryUUID
+ldap_tls_reqcert = allow
+ldap_tls_cipher_suite = NORMAL:!VERS-TLS1.3
+
+
+# The following is supposed to speed up things a bit for LDAP lookups for sssd
+ignore_group_members = true
+ldap_referrals = false
+ldap_use_tokengroups = false
+
+# Set up credentials expiry
+[pam]
+offline_credentials_expiration = 2
+offline_failed_login_attempts = 3
+offline_failed_login_delay = 5
+```
+
+4. Enable Home directories and restart
+When a Google user logs into the Ubuntu machine for the first time, the OS needs to create a home directory for them automatically
+- Enable the `mkhomedir` PAM module
+
+```bash
+sudo pam-auth-update --enable mkhomedir
+```
+
+- Restart and enable SSSD to apply your changes:
+
+```bash
+sudo systemctl restart sssd
+sudo systemctl enable sssd
+```
+
+5. Verification
+To confirm that the server is successfully pulling directory data from Google Workspace, test an LDAP user query:
+
+```bash
+getent passwd your_name@yourdomain.com
+```
+
+If this command returns your user details (UID, GID, home directory path), SSSD is successfully synced! You can now leave Mamori set to "Login Prompt," and the OS will validate your Google credentials on handoff.
