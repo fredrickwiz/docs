@@ -61,7 +61,8 @@
               "departments/infrastructure/project-implementation/configuring-the-database",
               "departments/infrastructure/project-implementation/setting-up-UnitMaster",
               "departments/infrastructure/project-implementation/setting-up-Client-Portal",
-              "departments/infrastructure/project-implementation/setting-up-Client-Portal-API"
+              "departments/infrastructure/project-implementation/setting-up-Client-Portal-API",
+              "departments/infrastructure/project-implementation/setting-up-FundManager"
             ]
           },
           {
