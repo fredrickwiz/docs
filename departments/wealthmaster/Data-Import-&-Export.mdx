@@ -1,0 +1,66 @@
+### Import Classes
+
+| Class | File Type | Purpose | Key Fields |
+|---|---|---|---|
+| `EquitiesPriceImport` | Excel | Import equity prices | ISIN code, previous_price, high, low, VWAP |
+| `BondPriceImport` | Excel | Import bond prices | Bond reference, price, yield, date |
+| `ExchangeRateImport` | Excel | Import FX rates | Base currency, exchange currency, rate |
+| `UnitTrustPriceImport` | Excel | Import unit trust NAVs | Fund reference, NAV price, date |
+| `PrivateEquityPriceImport` | Excel | Import PE valuations | Asset reference, value, date |
+
+### Import Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as Controller
+    participant I as Import Class
+    participant V as Validator
+    participant DB as Database
+
+    U->>C: Upload Excel file
+    C->>C: Validate file type & size
+    C->>I: Excel::import(file)
+    I->>I: Read heading row (slug format)
+    
+    loop Each Row
+        I->>V: Validate fields
+        alt Valid
+            I->>DB: Create/Update price record
+            I->>DB: Set uploaded_by, uploaded_at
+        else Invalid
+            I->>I: Collect error
+        end
+    end
+    
+    I-->>C: Import result
+    C-->>U: Success/Error message with details
+```
+
+### Export Classes
+
+| Class | Format | Purpose |
+|---|---|---|
+| `ValuationReportExport` | Excel | Full portfolio valuation report (30+ parameters) |
+| `PerformanceDataExport` | Excel | Performance data with TWR/HPR |
+| `AssetClassPerformanceSheet` | Excel | Performance by asset class |
+| `TotalPerformanceSheet` | Excel | Overall portfolio performance |
+| `CashReportExport` | Excel | Cash position report |
+| `BondsTemplateExport` | Excel | Bulk bond data template |
+| `EquitiesTemplateExport` | Excel | Equity import template |
+| `DepositsTemplateExport` | Excel | Deposit import template |
+| `MkvDataSheet` | Excel | Market valuation data |
+
+### Price Confirmation Workflow
+
+```mermaid
+stateDiagram-v2
+    [*] --> Uploaded: Import Excel
+    Uploaded --> Unconfirmed: Records Created
+    Unconfirmed --> Confirmed: confirm() [by different user]
+    
+    note right of Unconfirmed
+        uploaded_by tracks creator
+        Cannot self-confirm
+    end note
+```

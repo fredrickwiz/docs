@@ -1,0 +1,121 @@
+### Authentication Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant LC as LoginController
+    participant A as Auth Guard
+    participant PS as PasswordSecurity
+    participant S as Session
+
+    U->>LC: POST /login (email, password)
+    LC->>LC: Validate email format
+    LC->>LC: Check rate limit (5 attempts / 5 min)
+    LC->>A: attempt(credentials)
+    
+    alt Authentication Failed
+        A-->>LC: false
+        LC->>LC: Increment attempts
+        LC-->>U: Error: Invalid credentials
+    end
+
+    A-->>LC: true (user authenticated)
+    LC->>LC: Check user.is_active
+    
+    alt Account Disabled
+        LC->>A: logout()
+        LC-->>U: Error: Account disabled
+    end
+
+    LC->>PS: Check password_security record
+    
+    alt No Password Security Record
+        LC->>PS: Create initial record
+    end
+
+    LC->>PS: Check password expiry (45 days)
+    
+    alt Password Expired
+        LC-->>U: Redirect to password change
+    end
+
+    LC->>S: Create session
+    LC->>LC: Update last_seen_at
+    LC-->>U: Redirect to /home
+```
+
+### Password Security
+
+The system enforces password security through the `PasswordSecurity` model:
+
+- **Password Expiry:** Default 45 days
+- **Password History:** Prevents reuse of previous passwords (stored in `password_histories` table)
+- **Rate Limiting:** 5 login attempts per 5-minute window
+- **Account Lockout:** Failed attempts trigger lockout events
+
+### Authorization (Laratrust RBAC)
+
+```mermaid
+graph TD
+    subgraph "Role Hierarchy"
+        SA["superadministrator"]
+        Admin["administrator"]
+        User["user"]
+    end
+
+    subgraph "Permission Categories"
+        Panel["admin-panel (r)"]
+        AdminMod["administration (r)"]
+        Corp["corporate-actions (r)"]
+        Settings["settings (r)"]
+        AuthRoles["auth-roles (c,r,u,d)"]
+        AuthPerms["auth-permissions (c,r,u,d)"]
+        Users["users (c,r,u,d,b)"]
+        EqPurch["equities-purchase (c,r,u,d,b)"]
+        EqSale["equities-sale (c,r,u,d,b)"]
+        BondPurch["bonds-purchase (c,r,u,d,b)"]
+        BondSale["bonds-sale (c,r,u,d,b)"]
+        Dividends["equity-dividends (c,r,u,d,b)"]
+        Banks["banks (c,r,u,d)"]
+        Brokers["brokers (c,r,u,d)"]
+        Profile["profile (r,u)"]
+    end
+
+    SA --> Panel
+    SA --> AdminMod
+    SA --> Corp
+    SA --> Settings
+    SA --> AuthRoles
+    SA --> AuthPerms
+    SA --> Users
+    SA --> EqPurch
+    SA --> EqSale
+    SA --> BondPurch
+    SA --> BondSale
+    SA --> Dividends
+    SA --> Banks
+    SA --> Brokers
+    SA --> Profile
+
+    Admin --> Users
+    Admin --> Profile
+
+    User --> Profile
+```
+
+### Permission Actions
+
+| Code | Action | Description |
+|---|---|---|
+| `c` | Create | Create new records |
+| `r` | Read | View/list records |
+| `u` | Update | Modify existing records |
+| `d` | Delete | Remove records |
+| `b` | Confirm | Approve/confirm transactions (workflow approval) |
+
+### How Permissions Are Checked
+
+1. **Route-level:** `CheckRoutePermission` middleware maps route names to permission strings
+2. **Controller-level:** `$user->can('permission-name')` checks within controller methods
+3. **View-level:** `@can('permission-name')` Blade directives conditionally render UI elements
+4. **Menu-level:** `FundMasterMenu` middleware filters sidebar items based on permissions

@@ -1,0 +1,22 @@
+### Test Structure
+
+```
+wealth/tests/
+├── Feature/               # Feature/integration tests
+├── Unit/                  # Unit tests
+└── TestCase.php           # Base test class
+```
+
+### Running Tests
+
+```bash
+# Run all tests
+php artisan test
+
+# Run specific test suite
+php artisan test --testsuite=Feature
+php artisan test --testsuite=Unit
+
+# Run specific test file
+php artisan test tests/Feature/ExampleTest.php
+```

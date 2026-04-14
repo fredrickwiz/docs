@@ -1,0 +1,84 @@
+### Key Configuration Files
+
+#### `config/app.php`
+- **Timezone:** `Africa/Nairobi`
+- **Locale:** `en`
+- Key aliases: `Excel` (Maatwebsite), `Redis`
+
+#### `config/auth.php`
+- **Default Guard:** `web` (session-based)
+- **Password Token Expiry:** 60 minutes
+- **Password Confirmation Timeout:** 10,800 seconds (3 hours)
+- **Auth Model:** `App\User::class`
+
+#### `config/database.php`
+- **Primary:** MySQL with `utf8mb4` charset
+- **Secondary:** PostgreSQL with `fgr_` prefix and `fund_master` schema
+- Supports dual-database deployments
+
+#### `config/laratrust.php`
+- **Use Teams:** `false` (single-team per company)
+- **Cache Enabled:** `true` (3600s TTL)
+- **Middleware Handling:** `abort(403)`
+- **Role Model:** `App\Models\Acl\Role`
+- **Permission Model:** `App\Models\Acl\Permission`
+
+#### `config/customer_sync.php`
+- **Mode:** `live` or `mock`
+- **Base URL:** External API endpoint for customer data sync
+- **Token:** Shared secret from environment
+
+#### `config/excel.php`
+- **Chunk Size:** 1000 rows
+- **Heading Row Formatter:** `slug`
+- **Cache Driver:** `memory`
+
+#### `config/datatables.php`
+- **Smart Search:** enabled with `%` wildcard
+- **Case Insensitive:** `true`
+- **Blacklisted Columns:** `password`, `remember_token`
+- **Raw Columns:** `action` (for HTML rendering)
+
+### Environment Variables (`.env`)
+
+The application relies on these key environment variables:
+
+```env Expandable
+# Application
+APP_NAME=WealthMaster
+APP_ENV=production
+APP_DEBUG=false
+APP_TIMEZONE=Africa/Nairobi
+
+# Database (Primary - MySQL)
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=wealth_master
+DB_USERNAME=root
+DB_PASSWORD=secret
+
+# Database (Secondary - PostgreSQL)
+DB_CONNECTION_PG=pgsql
+DB_HOST_PG=127.0.0.1
+DB_DATABASE_PG=fund_master
+DB_SCHEMA_PG=fund_master
+DB_PREFIX_PG=fgr_
+
+# Mail
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.mailgun.org
+MAIL_PORT=587
+MAIL_ENCRYPTION=tls
+MAILGUN_DOMAIN=your-domain
+MAILGUN_SECRET=your-secret
+
+# Customer Sync
+CUSTOMER_SYNC_MODE=live
+FM_UM_SHARED_SECRET=your-token
+
+# Cache & Queue
+CACHE_DRIVER=redis
+QUEUE_CONNECTION=database
+SESSION_DRIVER=file
+```

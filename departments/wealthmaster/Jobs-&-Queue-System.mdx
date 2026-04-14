@@ -1,0 +1,64 @@
+### Job Architecture
+
+```mermaid
+graph TD
+    subgraph "Queue Workers"
+        QW["Laravel Queue Worker"]
+    end
+
+    subgraph "Jobs"
+        PS["ProcessScheduler"]
+        EO["EquitiesOrder"]
+        SCB["SendComplianceBreachNotification"]
+        GCB["GenerateCouponDatesForBondsJob"]
+    end
+
+    subgraph "Outputs"
+        Email["Email Notifications"]
+        DB["Database Updates"]
+    end
+
+    QW --> PS
+    QW --> EO
+    QW --> SCB
+    QW --> GCB
+    
+    PS --> Email
+    PS --> DB
+    EO --> Email
+    SCB --> Email
+    GCB --> DB
+```
+
+### Job Details
+
+#### `ProcessScheduler`
+**Purpose:** Generates bank exposure schedule reports for companies.
+
+| Property | Value |
+|---|---|
+| Implements | `ShouldQueue` |
+| Tries | 5 |
+| Timeout | 500 seconds |
+| Fail on Timeout | `true` |
+
+**Logic:**
+1. Retrieves all active companies
+2. For each company, calculates bank exposure by aggregating deposit valuations
+3. Groups by bank and product account
+4. Sends exposure report email via `ExposureSchedule` mailable
+
+#### `EquitiesOrder`
+**Purpose:** Sends equity order confirmation emails to brokers.
+
+**Trigger:** After an equity trading order is created and confirmed.
+
+#### `SendComplianceBreachNotification`
+**Purpose:** Queues compliance breach notification emails.
+
+**Special Logic:** Skips execution if the job is more than 5 minutes old (stale jobs are discarded).
+
+**Sends to:** Multiple configurable recipient email addresses.
+
+#### `GenerateCouponDatesForBondsJob`
+**Purpose:** Pre-generates coupon payment dates for all active bonds based on their reset frequency.

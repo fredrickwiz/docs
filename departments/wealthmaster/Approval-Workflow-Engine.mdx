@@ -1,0 +1,106 @@
+### Workflow Architecture
+
+```mermaid
+graph TD
+    subgraph "Configuration"
+        AW["ApprovalWorkflows"]
+        AL["ApprovalLevels"]
+        AM["ApprovalMatrices"]
+    end
+
+    subgraph "Runtime"
+        OR["OverdrawRequest"]
+        AH["ApprovalHistories"]
+    end
+
+    AW -->|"has many"| AL
+    AL -->|"has many"| AM
+    AM -->|"assigned to"| Users["Users (Approvers)"]
+    
+    OR -->|"follows"| AW
+    OR -->|"currently at"| AL
+    OR -->|"tracks"| AH
+```
+
+### Approval Data Model
+
+#### `ApprovalWorkflows`
+| Field | Type | Description |
+|---|---|---|
+| id | bigint | Primary key |
+| workflow_name | string | Name of workflow |
+| description | text | Workflow description |
+| is_active | boolean | Active status |
+| created_by | foreign | Creator user |
+
+#### `ApprovalLevel`
+| Field | Type | Description |
+|---|---|---|
+| id | bigint | Primary key |
+| workflow_id | foreign | Parent workflow |
+| level_number | integer | Level sequence (1, 2, 3...) |
+| level_name | string | Display name |
+| level_order | integer | Display order |
+| min_amount | decimal | Minimum amount threshold |
+| max_amount | decimal | Maximum amount threshold |
+| required_approvers | integer | Number of approvals needed at this level |
+| timeout_hours | integer | Auto-escalation timeout |
+
+#### `ApprovalMatrices`
+| Field | Type | Description |
+|---|---|---|
+| id | bigint | Primary key |
+| approval_level_id | foreign | Parent level |
+| user_id | foreign | Approver user |
+| can_reject | boolean | Can this approver reject? |
+| can_return | boolean | Can this approver return for info? |
+| effective_from | date | Start of approver's assignment |
+| effective_to | date | End of approver's assignment |
+
+### Overdraw Request Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft: User creates request
+
+    Draft --> PendingApproval: User submits
+    Draft --> Cancelled: User cancels
+
+    PendingApproval --> Level1Review: Route to Level 1
+
+    state Level1Review {
+        [*] --> Reviewing
+        Reviewing --> Approved1: Approve
+        Reviewing --> Rejected1: Reject
+        Reviewing --> InfoReq1: Request Info
+    }
+
+    Approved1 --> Level2Review: If more levels exist
+    Approved1 --> FullyApproved: If final level
+
+    state Level2Review {
+        [*] --> Reviewing2
+        Reviewing2 --> Approved2: Approve
+        Reviewing2 --> Rejected2: Reject
+    }
+
+    Approved2 --> FullyApproved: Final level
+
+    InfoReq1 --> PendingResubmission: Creator notified
+    PendingResubmission --> PendingApproval: Resubmitted
+
+    Rejected1 --> [*]
+    Rejected2 --> [*]
+    Cancelled --> [*]
+    FullyApproved --> [*]
+```
+
+### Key Business Rules
+
+1. **Amount-Based Routing:** The overdraw amount determines which approval levels are required based on `min_amount` / `max_amount` thresholds
+2. **Multi-Approver Support:** Each level can require multiple approvers (e.g., 2 of 3 must approve)
+3. **Timeout Handling:** Levels have configurable timeout hours for auto-escalation
+4. **Separation of Duties:** The request creator cannot approve their own request
+5. **Effective Date Ranges:** Approver assignments have validity periods (`effective_from` / `effective_to`)
+6. **Rejection Cascading:** Rejection at any level terminates the entire workflow
+7. **Information Requests:** Approvers can request additional information, returning the request to the creator

@@ -1,0 +1,28 @@
+### `routes/api.php`
+
+The API layer is minimal, with rate limiting configured:
+
+```php
+// Rate limiting: 60 requests per minute per user
+RateLimiter::for('api', function (Request $request) {
+    return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+});
+```
+
+Most data exchange happens through the web routes using JSON responses for AJAX calls. Controllers return JSON for:
+
+- DataTables server-side processing
+- Form submission responses
+- Dynamic dropdown population
+- Confirmation/reversal operations
+- Price listing queries
+
+### External API Integration
+
+The `CustomerSyncService` connects to an external API:
+
+```
+Base URL: https://unitmasterv4.wizglobal.co.ke/api
+Authentication: Shared secret token (FM_UM_SHARED_SECRET)
+Endpoints: Customer data, account transactions
+```

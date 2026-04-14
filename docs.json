@@ -103,6 +103,46 @@
         ]
       },
       {
+        "tab": "Wealth Master",
+        "groups": [
+          {
+            "group": "Wealthmaster Internal Documentation",
+            "pages": [
+              "departments/wealthmaster/introduction",
+              "departments/wealthmaster/System-Overview",
+              "departments/wealthmaster/Architecture-Overview",
+              "departments/wealthmaster/Technology-Stack",
+              "departments/wealthmaster/Project-Structure",
+              "departments/wealthmaster/Configuration-&-Environment",
+              "departments/wealthmaster/Routing-Layer",
+              "departments/wealthmaster/Middleware-Pipeline",
+              "departments/wealthmaster/Authentication-&-Authorization",
+              "departments/wealthmaster/Models-&-Database-Schema",
+              "departments/wealthmaster/Controllers",
+              "departments/wealthmaster/Traits-(Reusable-Business-Logic)",
+              "departments/wealthmaster/Jobs-&-Queue-System",
+              "departments/wealthmaster/Events-&-Notifications",
+              "departments/wealthmaster/Mail-System",
+              "departments/wealthmaster/Data-Import-/-Export",
+              "departments/wealthmaster/Frontend-Architecture",
+              "departements/wealthmaster/Approval-Workflow-Engine",
+              "departments/wealthmaster/Compliance-&-Risk-Management",
+              "departments/wealthmaster/Valuation-Engine",
+              "departments/wealthmaster/Performance-Calculation-Engine",
+              "departments/wealthmaster/Multi-Tenancy-(Company-Isolation)",
+              "departments/wealthmaster/Audit-Trail-System",
+              "departments/wealthmaster/Database-Migration-&-Seeders",
+              "departments/wealthmaster/API-Layer",
+              "departments/wealthmaster/Testing",
+              "departments/wealthmaster/Deployment-&-DevOps",
+              "departments/wealthmaster/Key-Business-Workflows",
+              "departments/wealthmaster/Common-Patterns-&-Conventions",
+              "departments/wealthmaster/Appendix"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "PAM Docs",
         "groups": [
           {
@@ -129,6 +169,17 @@
             "group": "Active Datasources",
             "pages": [
               "pam/active-datasources"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Web URLs",
+        "groups": [
+          {
+            "group": "Web URLs",
+            "pages": [
+              "web-URLs"
             ]
           }
         ]

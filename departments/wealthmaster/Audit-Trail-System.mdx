@@ -1,0 +1,59 @@
+### Dual Audit Architecture
+
+```mermaid
+graph TD
+    subgraph "Model-Level Audit (Automatic)"
+        AUT["AuditsChanges Trait"]
+        AL["audit_logs table"]
+    end
+
+    subgraph "Business-Level Audit (Manual)"
+        SL["SystemLog model"]
+        TL["TransactionLog model"]
+    end
+
+    AUT -->|"Every create/update/delete"| AL
+    SL -->|"Admin operations"| SLT["system_logs table"]
+    TL -->|"Financial transactions"| TLT["transaction_logs table"]
+```
+
+### `AuditsChanges` Trait (Automatic)
+
+Applied to all 128+ models. Automatically captures:
+
+| Field | Description |
+|---|---|
+| `auditable_type` | Model class name (e.g., `App\Models\Admin\Client`) |
+| `auditable_id` | Record ID |
+| `event` | `created`, `updated`, `deleted` |
+| `old_values` | JSON of previous values (for updates/deletes) |
+| `new_values` | JSON of new values (for creates/updates) |
+| `user_id` | Authenticated user ID |
+| `ip_address` | User's IP address |
+| `created_at` | Timestamp |
+
+### `SystemLog` (Manual Business Logging)
+
+Controllers manually log significant business events:
+
+```php
+SystemLog::create([
+    'user_id'     => auth()->user()->id,
+    'log_message' => 'Created new broker: ' . $broker->name,
+    'created_at'  => now()
+]);
+```
+
+### `TransactionLog` (Financial Transaction Logging)
+
+Used for financial transaction events:
+
+```php
+TransactionLog::create([
+    'user_id'    => auth()->user()->id,
+    'company_id' => auth()->user()->company_id,
+    'client_id'  => $transaction->client_id,
+    'account_id' => $transaction->product_id,
+    'message'    => 'Cash transaction confirmed: ' . $transaction->order_no
+]);
+```

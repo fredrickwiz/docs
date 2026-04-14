@@ -1,0 +1,140 @@
+Traits provide cross-cutting business logic used by multiple controllers and services:
+
+### Trait Map
+
+```mermaid
+graph LR
+    subgraph "Financial Calculation Traits"
+        VT["ValuationsTrait"]
+        PT["PerformanceTrait"]
+        CT["CashTrait"]
+        IT["IncomeTrait"]
+        DIT["DeriveAccruedInterestTrait"]
+        ACT["AmortizationCalculationTrait"]
+    end
+
+    subgraph "Transaction Traits"
+        TT["TransactionTrait"]
+        ONT["OrderNumberTrait"]
+        DT["DividendTrait"]
+        FT["FeesTrait"]
+        ET["ExpenseTrait"]
+    end
+
+    subgraph "Data Management Traits"
+        AUT["AuditsChanges"]
+        CIT["CurrentInstrumentTrait"]
+        RT["RealtimeTrait"]
+        EPT["EquityPriceTrait"]
+        RPT["ReportTrait"]
+    end
+```
+
+### Trait Details
+
+#### `AuditsChanges` — Automatic Audit Trail
+**Used by:** All models (128+)
+
+Automatically logs every create, update, and delete operation to the `audit_logs` table.
+
+```php
+// Registers Eloquent event listeners
+protected static function bootAuditsChanges()
+{
+    static::created(function ($model) { ... });
+    static::updated(function ($model) { ... });
+    static::deleted(function ($model) { ... });
+}
+
+// Logs: model class, action, old values, new values, user_id, user IP
+```
+
+#### `CashTrait` — Cash Balance Calculations
+**Used by:** `CashBalanceController`, `ValuationController`
+
+| Method | Description |
+|---|---|
+| `getCurrentBalance()` | Sum of inflows minus outflows up to a date |
+| `getCurrentBalanceByDate()` | Balance at a specific date |
+| `cashFlowsByRange()` | Aggregated cash flows in a date range |
+| `capitalFlowsByRange()` | Capital movements in a date range |
+| `instrumentFlowsByRange()` | Cash flows grouped by instrument type |
+
+#### `PerformanceTrait` — Performance Metrics
+**Used by:** `PerformanceCalculationController`
+
+| Method | Description |
+|---|---|
+| `deletePerformance()` | Remove performance records for recalculation |
+| `getSecuritiesTwrByRange()` | Time-Weighted Return calculation |
+| `baseHPRCalculator()` | Holding Period Return calculation |
+
+**HPR Formula:**
+```
+HPR = (Ending Value - Beginning Value - Cash Flows) / (Beginning Value + Cash Flows)
+```
+
+#### `TransactionTrait` — Transaction Queries
+**Used by:** Multiple trading controllers
+
+| Method | Description |
+|---|---|
+| `transactionsByType()` | Query transactions by instrument type |
+
+Supports: EQUITY, DEPOSIT, COMMERCIAL PAPER, TREASURY BILL, BOND
+
+#### `IncomeTrait` — Income Calculation
+**Used by:** `PerformanceCalculationController`, `ValuationController`
+
+| Method | Description |
+|---|---|
+| `getIncomesByDateRange()` | Complex income calculation across all instrument types |
+
+Processes income/gains from: Equities, Deposits, Bonds, T-Bills, CP, Private Equity, Unit Trusts
+
+#### `OrderNumberTrait` — Reference Number Generation
+**Used by:** All trading controllers
+
+| Method | Format | Example |
+|---|---|---|
+| `generateOrderNumber()` | `uniqid() + random` | `60a1b2c3d4e5f6` |
+| `generateBatchNumber()` | Sequential with prefix | `BATCH-001` |
+| `generateInstructionNumber()` | Sequential with prefix | `INS-001` |
+| `generateDepositNumber()` | Sequential with prefix | `DEP-001` |
+
+#### `EquityPriceTrait` — Price Lookup
+**Used by:** Equity trading and valuation controllers
+
+| Method | Description |
+|---|---|
+| `getPriceByFirm()` | Get firm price by date (handles weekends by looking back) |
+| `getLatestEquityPriceDate()` | Most recent available price date |
+
+#### `CurrentInstrumentTrait` — Realtime Instrument Population
+**Used by:** Valuation processing
+
+| Method | Description |
+|---|---|
+| `currentDeposits()` | Populates `realtime_instruments` from deposit valuations |
+| `currentBonds()` | Populates `realtime_instruments` from bond data |
+
+Handles transaction types: PURCHASE, UPLIFT, ROLLOVER, MATURITY
+
+#### `DeriveAccruedInterestTrait` — Interest Calculations
+**Used by:** Bond transaction and valuation controllers
+
+| Method | Description |
+|---|---|
+| `AccruedInterest()` | Calculates accrued interest based on day-count convention |
+
+#### `ValuationsTrait` — Valuation Data Retrieval
+**Used by:** Multiple controllers and the `ProcessScheduler` job
+
+The largest trait - provides complex valuation queries and aggregation logic for all asset classes.
+
+#### `ReportTrait` — Report Helpers
+**Used by:** Report controllers, `ProcessScheduler`
+
+| Method | Description |
+|---|---|
+| `bankExposureByDate()` | Sums deposit amounts grouped by bank |

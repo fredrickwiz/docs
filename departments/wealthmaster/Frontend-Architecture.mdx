@@ -1,0 +1,160 @@
+### Layout System
+
+```mermaid
+graph TD
+    subgraph "Layouts"
+        AppLayout["layouts/app.blade.php"]
+        AuthLayout["layouts/auth.blade.php"]
+        ReportLayout["layouts/report.blade.php"]
+    end
+
+    subgraph "Partials"
+        Head["partials/system/head.blade.php"]
+        Nav["partials/system/nav.blade.php"]
+        Menu["partials/system/menu_v2.blade.php"]
+        Content["partials/system/content.blade.php"]
+        Footer["partials/system/footer.blade.php"]
+    end
+
+    subgraph "Page Templates"
+        Index["*/index.blade.php"]
+        Create["*/create.blade.php"]
+        Edit["*/edit.blade.php"]
+        Show["*/show.blade.php"]
+    end
+
+    AppLayout --> Head
+    AppLayout --> Nav
+    AppLayout --> Menu
+    AppLayout --> Content
+    AppLayout --> Footer
+    
+    Index --> AppLayout
+    Create --> AppLayout
+    Edit --> AppLayout
+    Show --> AppLayout
+```
+
+### View Directory Structure (521 Templates)
+
+```
+resources/views/
+├── layouts/                    # 4 layout files
+│   ├── app.blade.php          # Main application wrapper
+│   ├── auth.blade.php         # Authentication pages
+│   ├── report.blade.php       # PDF/report generation
+│   └── register.blade.php     # Registration template
+├── partials/                   # Reusable components
+│   └── system/                # System-wide partials
+├── home.blade.php             # Dashboard
+├── acl/                       # Access control views
+│   ├── permissions/           # Permission CRUD
+│   ├── roles/                 # Role CRUD
+│   ├── staff/                 # Staff management
+│   └── users/                 # User management
+├── admin/                     # Admin/setup views (largest section)
+│   ├── audit_logs/
+│   ├── bills/
+│   ├── bonds/
+│   ├── broker/
+│   ├── categories/
+│   │   ├── client/
+│   │   └── product/
+│   ├── charges/
+│   ├── client/
+│   ├── companies/
+│   ├── custody/
+│   ├── departments/
+│   ├── expense/
+│   ├── firms/
+│   ├── institution/
+│   ├── integration/
+│   ├── markets/
+│   ├── papers/
+│   ├── product/
+│   │   ├── regulation-categories/
+│   │   ├── regulations/
+│   │   └── sub_product/
+│   ├── regulators/
+│   └── unit_trusts/
+├── trading/                   # Transaction entry views
+│   ├── bills/
+│   │   ├── purchase/
+│   │   ├── sale/
+│   │   ├── maturity/
+│   │   ├── confirmations/
+│   │   └── reversals/
+│   ├── bonds/
+│   ├── deposits/
+│   ├── equities/
+│   └── commercial_papers/
+├── valuation/                 # Valuation views
+├── performance/               # Performance views
+├── reports/                   # Report views
+├── banks/                     # Bank management
+├── prices/                    # Price upload views
+├── auth/                      # Login/password views
+├── emails/                    # Email templates (Blade markdown)
+└── ...                        # Additional feature views
+```
+
+### UI Component Patterns
+
+#### DataTables Integration
+```javascript
+// Server-side rendering pattern
+$('#table').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+        url: '/api/endpoint',
+        data: function(d) {
+            d.date_from = $('#date_from').val();
+            d.date_to = $('#date_to').val();
+        }
+    },
+    columns: [
+        { data: 'id' },
+        { data: 'name' },
+        { data: 'action', orderable: false, searchable: false }
+    ]
+});
+```
+
+#### Form Patterns
+```html
+<!-- Select2 dropdowns for relationship selects -->
+<select class="form-control select2" name="client_id">
+    @foreach($clients as $client)
+        <option value="{{ $client->id }}">{{ $client->client_name }}</option>
+    @endforeach
+</select>
+
+<!-- AirDatepicker for date fields -->
+<input type="text" class="form-control datepicker" name="transaction_date">
+
+<!-- SweetAlert2 for confirmations -->
+Swal.fire({
+    title: 'Confirm Transaction?',
+    icon: 'warning',
+    showCancelButton: true
+}).then((result) => { ... });
+```
+
+### Frontend Asset Pipeline
+
+```
+resources/assets/
+├── js/
+│   ├── app.js              # Main application JS (Vue bootstrap)
+│   ├── bootstrap.js         # Laravel Echo, Axios setup
+│   ├── bill_purchase.js     # Bill purchase form logic
+│   ├── bond_purchase.js     # Bond purchase form logic
+│   ├── bond_sale.js         # Bond sale form logic
+│   └── windowActivity.js    # User activity tracking
+├── sass/
+│   ├── app.scss             # Main stylesheet
+│   └── _variables.scss      # SCSS variables
+```
+
+Compiled via **Laravel Mix** (webpack) into `public/css/app.css` and `public/js/app.js`.

@@ -1,0 +1,105 @@
+The application has 4 core service classes that encapsulate complex business logic:
+
+### Service Architecture
+
+```mermaid
+graph TD
+    subgraph "Services"
+        CCS["ComplianceCalculationService"]
+        CNS["ComplianceNotificationService"]
+        CSS["CustomerSyncService"]
+        PLS["PortfolioLookupService"]
+    end
+
+    subgraph "Dependencies"
+        Models["Eloquent Models"]
+        Mail["Mail System"]
+        Config["Configuration"]
+        HTTP["HTTP Client"]
+    end
+
+    CCS --> Models
+    CNS --> CCS
+    CNS --> Mail
+    CSS --> Config
+    CSS --> HTTP
+    CSS --> Models
+    PLS --> Models
+```
+
+### `ComplianceCalculationService`
+
+**Purpose:** Calculates compliance exposure values for each asset class against regulatory limits.
+
+**Key Methods:**
+
+| Method | Parameters | Returns | Description |
+|---|---|---|---|
+| `resolveClientAndProduct()` | client_id, product_id | Client, Product | Validates client-product ownership |
+| `getValuation()` | product_id, instrument_id, date | Valuation | Fetches valuation with fallback logic |
+| `cash()` | product_id, date | float | Cash position value |
+| `callDeposits()` | product_id, date | float | Call deposit exposure |
+| `fixedDeposits()` | product_id, date | float | Fixed deposit exposure |
+| `governmentBonds()` | product_id, date | float | Government bond exposure |
+| `corporateBonds()` | product_id, date | float | Corporate bond exposure |
+| `treasuryBills()` | product_id, date | float | T-bill exposure |
+| `listedSecurities()` | product_id, date | float | Listed equity exposure |
+| `commercialPapers()` | product_id, date | float | CP exposure |
+| `privateEquities()` | product_id, date | float | Private equity exposure |
+| `guaranteedFunds()` | product_id, date | float | Guaranteed fund exposure |
+
+### `ComplianceNotificationService`
+
+**Purpose:** Monitors compliance breaches and sends notifications to portfolio managers.
+
+**Key Methods:**
+
+| Method | Description |
+|---|---|
+| `getAssetClassComplianceData()` | Aggregates all asset class values for compliance checking |
+| `notifyPortfolioManagers()` | Sends email notifications for breaches |
+| `checkCompliance()` | Generic compliance validator against limits |
+| `checkBankDepositComplianceFromShowCompliance()` | Checks bank deposit concentration limits |
+| `checkEquityComplianceFromShowCompliance()` | Checks equity exposure limits |
+| `checkBondComplianceFromShowCompliance()` | Checks bond exposure limits |
+| `checkProductCategoryLimits()` | Validates against product category-specific limits |
+
+### `CustomerSyncService`
+
+**Purpose:** Synchronizes customer data from an external API (UnitMaster).
+
+**Configuration:** Reads from `config/customer_sync.php`
+
+```php
+// Modes
+'live' => fetches from external API
+'mock' => returns sample test data
+
+// API endpoint
+'base_url' => 'https://unitmasterv4.wizglobal.co.ke/api'
+```
+
+**Key Methods:**
+
+| Method | Description |
+|---|---|
+| `sync()` | Upserts customer data from API or mock source |
+| `getCustomerTransactions()` | Fetches account transactions from external system |
+| `fetchFromApi()` | HTTP call to external service with shared secret auth |
+| `mockCustomers()` | Returns hardcoded sample data for development |
+
+### `PortfolioLookupService`
+
+**Purpose:** Aggregates portfolio allocation data across all instrument types for a given account.
+
+**Key Methods:**
+
+| Method | Description |
+|---|---|
+| `getPortfolioAllocation()` | Full portfolio breakdown by instrument type |
+| `parseAmount()` / `formatAmount()` | Number formatting utilities |
+| `sumColumn()` | Aggregates monetary values from collections |
+| `transformTransactions()` | Maps raw transaction data to presentation format |
+
+**Instrument Types Aggregated:**
+- Bonds, Equities, Private Equity, Deposits, Guaranteed Funds, T-Bills, Commercial Papers, Unit Trusts, Cash

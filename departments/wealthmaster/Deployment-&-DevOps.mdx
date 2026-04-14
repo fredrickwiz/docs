@@ -1,0 +1,81 @@
+### System Requirements
+
+| Requirement | Minimum |
+|---|---|
+| PHP | 8.1+ |
+| MySQL | 8.0+ (or PostgreSQL 13+) |
+| Composer | 2.x |
+| Node.js | 16+ (for asset compilation) |
+| Redis | 6+ (for caching) |
+
+### Installation Steps
+
+```bash Expandable
+# 1. Clone repository
+git clone <repository-url> wealth-master
+cd wealth-master/wealth
+
+# 2. Install PHP dependencies
+composer install
+
+# 3. Install Node dependencies
+npm install
+
+# 4. Copy environment file
+cp .env.example .env
+
+# 5. Generate application key
+php artisan key:generate
+
+# 6. Configure .env (database, mail, etc.)
+
+# 7. Run migrations
+php artisan migrate
+
+# 8. Seed the database
+php artisan db:seed
+
+# 9. Compile frontend assets
+npm run dev     # Development
+npm run prod    # Production
+
+# 10. Start the application
+php artisan serve
+```
+
+### Artisan Commands
+
+| Command | Description |
+|---|---|
+| `php artisan migrate` | Run database migrations |
+| `php artisan db:seed` | Seed reference data |
+| `php artisan queue:work` | Start queue worker for background jobs |
+| `php artisan schedule:run` | Run scheduled tasks |
+| `php artisan recalculate:bond-valuation` | Recalculate single bond valuation |
+| `php artisan send:bank-exposure-report` | Generate and send bank exposure report |
+| `php artisan update:coupon-dates` | Update bond coupon dates |
+
+### Queue Worker
+
+Background jobs require a running queue worker:
+
+```bash
+# Start queue worker
+php artisan queue:work --tries=5 --timeout=500
+
+# Supervisor configuration (recommended for production)
+[program:wealth-master-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /path/to/wealth/artisan queue:work --sleep=3 --tries=5 --timeout=500
+autostart=true
+autorestart=true
+numprocs=2
+```
+
+### Scheduled Tasks
+
+Configure the Laravel scheduler in crontab:
+
+```bash
+* * * * * cd /path/to/wealth && php artisan schedule:run >> /dev/null 2>&1
+```

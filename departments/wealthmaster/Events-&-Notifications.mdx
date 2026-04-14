@@ -1,0 +1,15 @@
+### Events
+
+| Event | Channel | Properties | Description |
+|---|---|---|---|
+| `AccessLogger` | `PrivateChannel('channel-name')` | userId, email, ip, loginTime | Logs user access events |
+
+### Notifications
+
+| Notification | Channel | Trigger | Description |
+|---|---|---|---|
+| `AccountActivatedNotification` | Email | User activation | Welcome email with login link |
+| `AccountRegistrationNotification` | Email | User registration | Registration confirmation |
+| `PasswordResetRequest` | Email (Queued) | Password reset request | Reset link with token |
+| `PasswordResetSuccess` | Email | Successful password change | Confirmation of change |
+| `EquitiesOrderNotification` | Email | Equity order | Order confirmation (WIP) |

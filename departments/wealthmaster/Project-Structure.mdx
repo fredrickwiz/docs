@@ -1,0 +1,90 @@
+## 4. Project Structure
+
+```
+wealth/
+├── app/
+│   ├── Console/
+│   │   └── Commands/              # 5 Artisan commands
+│   ├── DataTables/                # Yajra DataTable classes
+│   ├── Events/                    # 1 event (AccessLogger)
+│   ├── Exceptions/                # Global exception handler
+│   ├── Exports/                   # 9 Excel export classes
+│   ├── Http/
+│   │   ├── Controllers/           # 140+ controllers (feature-organized)
+│   │   │   ├── Acl/               # Access control (Roles, Permissions, Staff)
+│   │   │   ├── Action/            # Corporate actions (Dividends, Bonus, Rights, Splits)
+│   │   │   ├── Admin/             # Master data (Clients, Products, Bonds, Firms, etc.)
+│   │   │   ├── Approval/          # Approval workflows
+│   │   │   ├── AssetTransfer/     # Portfolio asset transfers
+│   │   │   ├── Audit/             # Audit log viewing
+│   │   │   ├── Auth/              # Login, password management
+│   │   │   ├── Banking/           # Bank management
+│   │   │   ├── Cash/              # Cash balance operations
+│   │   │   ├── Charges/           # Fee/charge management
+│   │   │   ├── Company/           # Company configuration
+│   │   │   ├── Department/        # Department management
+│   │   │   ├── ExchangeRates/     # Currency exchange rates
+│   │   │   ├── Expenses/          # Fund expenses & EOD fees
+│   │   │   ├── Instruction/       # Trade instructions
+│   │   │   ├── Integration/       # External system integration
+│   │   │   ├── Mail/              # Email management
+│   │   │   ├── Migration/         # Data migration tools
+│   │   │   ├── Performance/       # Performance calculations
+│   │   │   ├── Prices/            # Price upload & management
+│   │   │   ├── Reports/           # Report generation
+│   │   │   ├── Settings/          # System settings & approval levels
+│   │   │   ├── Trading/           # Transaction entry (all asset classes)
+│   │   │   ├── Type/              # Type/classification management
+│   │   │   └── Valuation/         # Valuation engine
+│   │   ├── Middleware/            # 13 middleware classes
+│   │   └── Requests/             # 50+ form request validators
+│   ├── Imports/                   # 7 Excel import classes
+│   ├── Jobs/                      # 4 queued background jobs
+│   ├── Mail/                      # 9 mailable classes
+│   ├── Models/                    # 128+ Eloquent models (feature-organized)
+│   │   ├── Acl/                   # Permission, Role, Employee, Gender, etc.
+│   │   ├── Action/                # Dividend, BonusIssue, RightsIssue, SplitIssue
+│   │   ├── Admin/                 # Client, Product, Bond, Firm, Broker, etc.
+│   │   ├── Approval/              # ApprovalWorkflows, ApprovalLevel, etc.
+│   │   ├── AssetTransfer/         # Asset transfer records
+│   │   ├── Audit/                 # SystemLog, TransactionLog
+│   │   ├── Auth/                  # PasswordReset
+│   │   ├── Banking/               # Bank, BankBranch, BankTier
+│   │   ├── Cash/                  # CashBalance, CashTransaction
+│   │   ├── Company/               # Company
+│   │   ├── ExchangeRates/         # ExchangeRate
+│   │   ├── Instruction/           # TradeInstruction
+│   │   ├── Integration/           # Integration data
+│   │   ├── Locale/                # Country, County, Town
+│   │   ├── Mail/                  # MailTemplate, MailInstructionType
+│   │   ├── Prices/                # BondPrice, FirmPrice, UnitTrustPrice, etc.
+│   │   ├── Reporting/             # PerformanceCalculation
+│   │   ├── Security/              # PasswordHistory, PasswordSecurity
+│   │   ├── Settings/              # Currency, AccountStatus, types, etc.
+│   │   └── ...
+│   ├── Notifications/             # 5 notification classes
+│   ├── Providers/                 # AppServiceProvider
+│   ├── Services/                  # 4 business service classes
+│   └── Traits/                    # 16 reusable trait modules
+├── bootstrap/
+│   ├── app.php                    # Application bootstrap
+│   ├── providers.php              # Service provider registration
+│   └── cache/                     # Runtime cache
+├── config/                        # 12+ configuration files
+├── database/
+│   ├── data/                      # 30+ JSON seed data files
+│   ├── migrations/                # 106+ migrations (subdirectory organized)
+│   └── seeders/                   # 31 seeder classes
+├── public/                        # Web root (index.php, compiled assets)
+├── resources/
+│   ├── assets/                    # Source JS/SCSS
+│   └── views/                     # 521 Blade templates
+├── routes/
+│   ├── web.php                    # 908 lines of web routes
+│   ├── api.php                    # API routes
+│   └── console.php                # Console routes
+├── storage/                       # Logs, cache, sessions
+├── composer.json                  # PHP dependencies
+├── package.json                   # Node dependencies
+└── webpack.mix.js                 # Asset compilation config
+```

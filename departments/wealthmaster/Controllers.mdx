@@ -1,0 +1,114 @@
+## 10. Controllers
+
+### Controller Organization Pattern
+
+Controllers follow a consistent domain-organized pattern:
+
+```
+app/Http/Controllers/
+├── {Domain}/
+│   └── {Entity}Controller.php
+```
+
+Each controller typically implements:
+
+| Method | HTTP | Route | Purpose |
+|---|---|---|---|
+| `index()` | GET | `/{entity}` | List records (often with DataTables) |
+| `create()` | GET | `/{entity}/create` | Show creation form |
+| `store()` | POST | `/{entity}` | Persist new record |
+| `show($id)` | GET | `/{entity}/{id}` | Display single record |
+| `edit($id)` | GET | `/{entity}/{id}/edit` | Show edit form |
+| `update($id)` | PUT | `/{entity}/{id}` | Update record |
+| `destroy($id)` | DELETE | `/{entity}/{id}` | Soft-delete record |
+
+### Trading Controllers (Extended Pattern)
+
+Trading controllers extend the standard CRUD with financial workflow methods:
+
+| Method | Purpose |
+|---|---|
+| `confirmations()` | List unconfirmed transactions (DataTables) |
+| `confirm()` | Confirm a transaction (requires different user than creator) |
+| `reversals()` | List reversed transactions |
+| `reverse()` | Initiate transaction reversal |
+| `reverseConfirmation()` | Confirm a reversal |
+| `unconfirmed()` | DataTables JSON for pending confirmations |
+
+### Key Controller: `CashTransactionController`
+
+The most complex controller (~650 lines) handles:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Created: store()
+    Created --> Confirmed: confirmTransaction()
+    Created --> Cancelled: cancel()
+    Confirmed --> ReversalInitiated: reverse()
+    ReversalInitiated --> Reversed: reverseCashTransaction()
+    Cancelled --> [*]
+    Reversed --> [*]
+```
+
+**Key Features:**
+- Transfer modes: CHEQUE, RTGS, EFT, CASH
+- Inter-account transfers with exchange rate conversion
+- Bank charges calculation
+- Batch reversal operations
+- Order number generation via `OrderNumberTrait`
+- Transaction logging via `TransactionLog`
+
+### Key Controller: `OverdrawRequestController`
+
+Implements the full approval workflow (~527 lines):
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft: create/store
+    Draft --> PendingApproval: submit()
+    PendingApproval --> Approved: approve() [final level]
+    PendingApproval --> NextLevel: approve() [more levels]
+    NextLevel --> PendingApproval: next approver
+    PendingApproval --> Rejected: reject()
+    PendingApproval --> InfoRequested: requestInfo()
+    InfoRequested --> PendingApproval: resubmit()
+    Draft --> Cancelled: cancel()
+    Rejected --> [*]
+    Approved --> [*]
+    Cancelled --> [*]
+```
+
+### Key Controller: `HomeController` (Dashboard)
+
+The dashboard provides real-time maturity monitoring:
+
+| Widget | Data Source | Time Window |
+|---|---|---|
+| Deposit Maturities | `deposit_transactions` | Next 30 days |
+| T-Bill Maturities | `bill_transactions` | Next 30 days |
+| CP Maturities | `commercial_paper_transactions` | Next 30 days |
+| Bond Coupons | `bonds` + `valuations` | Upcoming resets |
+| Equity Dividends | `dividends` + `valuations` | Pending dividends |
+
+### Controller Response Patterns
+
+```php
+// View response (standard)
+return view('admin.client.index', compact('clients'));
+
+// Redirect with flash
+flash()->message('Client created successfully')->success();
+return redirect()->route('admin.clients.index');
+
+// JSON response (AJAX)
+return response()->json([
+    'status'  => 1,
+    'message' => 'Transaction confirmed successfully'
+]);
+
+// JSON error
+return response()->json([
+    'status'  => 0,
+    'message' => 'Error: ' . $e->getMessage()
+], 500);
+```

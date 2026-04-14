@@ -1,0 +1,132 @@
+### Naming Conventions
+
+| Element | Convention | Example |
+|---|---|---|
+| Controller | PascalCase + `Controller` | `ClientController` |
+| Model | PascalCase (singular) | `Client`, `BondTransaction` |
+| Migration | snake_case with timestamp | `2024_01_01_create_clients_table` |
+| Route | kebab-case | `/admin/unit-trusts` |
+| View | snake_case in directories | `admin/client/index.blade.php` |
+| Database table | snake_case (plural) | `clients`, `bond_transactions` |
+| Database column | snake_case | `client_name`, `transaction_date` |
+| Trait | PascalCase + `Trait` | `CashTrait`, `PerformanceTrait` |
+| Form Request | PascalCase + `Request` | `ClientRequest`, `BrokerRequest` |
+
+### Database Transaction Pattern
+
+All multi-step operations use explicit database transactions:
+
+```php
+DB::beginTransaction();
+try {
+    // Step 1: Create primary record
+    $transaction = Transaction::create([...]);
+    
+    // Step 2: Create related records
+    Settlement::create([...]);
+    
+    // Step 3: Update balances
+    $product->update(['balance' => ...]);
+    
+    // Step 4: Log the event
+    TransactionLog::create([...]);
+    
+    DB::commit();
+    return response()->json(['status' => 1, 'message' => 'Success']);
+} catch (\Exception $e) {
+    DB::rollBack();
+    return response()->json(['status' => 0, 'message' => $e->getMessage()], 500);
+}
+```
+
+### Two-Step Confirmation Pattern
+
+Financial records require confirmation by a different user:
+
+```php
+// Creating user
+$record->created_by = auth()->user()->id;
+$record->save();
+
+// Confirming user (must be different)
+$records = Model::where('created_by', '<>', auth()->user()->id)
+    ->whereNull('confirmed_by')
+    ->get();
+
+$record->confirmed_by = auth()->user()->id;
+$record->confirmed_date = now();
+$record->save();
+```
+
+### DataTables Server-Side Pattern
+
+```php
+public function listing(Request $request)
+{
+    $query = Model::with('relationship1', 'relationship2')
+        ->where('company_id', auth()->user()->company_id);
+
+    return DataTables::of($query)
+        ->addColumn('action', function ($row) {
+            return '<a href="'.route('edit', $row->id).'" class="btn btn-sm btn-primary">Edit</a>';
+        })
+        ->filter(function ($query) use ($request) {
+            if ($request->has('search_term')) {
+                $query->where('name', 'like', '%'.$request->search_term.'%');
+            }
+        })
+        ->rawColumns(['action'])
+        ->make(true);
+}
+```
+
+### Flash Messaging Pattern
+
+```php
+// Success
+flash()->message('Record created successfully')->success();
+
+// Error
+flash()->message('An error occurred')->error();
+
+// Warning
+flash()->message('Please review the data')->warning();
+
+// Info
+flash()->message('No changes were made')->info();
+```
+
+### Company Scoping Pattern
+
+Every query is scoped to the authenticated user's company:
+
+```php
+$data = Model::where('company_id', auth()->user()->company_id)
+    ->with('relationships')
+    ->get();
+```
+
+### Soft Delete Pattern
+
+Most models use Laravel's soft deletes with tracking:
+
+```php
+use SoftDeletes;
+
+// Fields: deleted_at, deleted_by, deleted_reason
+$record->deleted_by = auth()->user()->id;
+$record->deleted_reason = $request->reason;
+$record->save();
+$record->delete(); // Sets deleted_at
+```
+
+### Order Number Generation
+
+```php
+use OrderNumberTrait;
+
+$orderNo = $this->generateOrderNumber();        // Unique ID
+$batchNo = $this->generateBatchNumber();         // Sequential batch
+$instrNo = $this->generateInstructionNumber();   // Sequential instruction
+$depNo   = $this->generateDepositNumber();       // Sequential deposit
+```

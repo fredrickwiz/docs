@@ -1,0 +1,127 @@
+### 1. Client Onboarding
+
+```mermaid
+graph TD
+    A["Create Client"] --> B["Assign Category"]
+    B --> C["Create Product/Portfolio"]
+    C --> D["Assign Custodian"]
+    D --> E["Set Currency"]
+    E --> F["Configure Regulations"]
+    F --> G["Set Fee Structure"]
+    G --> H["Client Active"]
+```
+
+### 2. Equity Transaction Flow
+
+```mermaid
+sequenceDiagram
+    participant PM as Portfolio Manager
+    participant Sys as System
+    participant Conf as Confirmer
+    participant Broker as Broker
+
+    PM->>Sys: Enter Buy/Sell Order
+    Sys->>Sys: Generate Order Number
+    Sys->>Sys: Calculate Consideration
+    Sys->>Sys: Apply Commission & Stamp Duty
+    Sys->>Sys: Calculate Net Settlement
+    Sys->>Sys: Log Transaction
+    
+    PM->>Sys: Submit for Confirmation
+    Conf->>Sys: Review Transaction
+    Conf->>Sys: Confirm Transaction
+    Sys->>Sys: Update Valuations
+    Sys->>Broker: Send Order Email (PDF)
+    Sys->>Sys: Run Compliance Check
+    
+    alt Compliance Breach
+        Sys->>PM: Send Breach Notification
+    end
+```
+
+### 3. Bond Transaction Flow
+
+```mermaid
+sequenceDiagram
+    participant PM as Portfolio Manager
+    participant Sys as System
+    participant Conf as Confirmer
+
+    PM->>Sys: Enter Bond Purchase
+    Sys->>Sys: Calculate Accrued Interest
+    Sys->>Sys: Calculate Book Value
+    Sys->>Sys: Set Maturity Date & Tenor
+    Sys->>Sys: Generate Order Number
+    
+    PM->>Sys: Submit for Confirmation
+    Conf->>Sys: Confirm Transaction
+    Sys->>Sys: Create Valuation Record
+    Sys->>Sys: Generate Coupon Schedule
+    Sys->>Sys: Update Cash Balance
+    Sys->>Sys: Run Compliance Check
+```
+
+### 4. Deposit Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Placed: Place Deposit
+    Placed --> Confirmed: Confirm
+    Confirmed --> Active: Settlement Date
+    Active --> Matured: Maturity Date
+    Matured --> Uplifted: Uplift (withdraw)
+    Matured --> RolledOver: Rollover (reinvest)
+    RolledOver --> Active: New Deposit Created
+    Uplifted --> [*]
+    
+    Active --> PartialUplift: Partial Withdrawal
+    PartialUplift --> Active: Remaining Balance
+```
+
+### 5. Price Upload & Confirmation
+
+```mermaid
+graph TD
+    A["Upload Excel File"] --> B["Validate Format"]
+    B --> C["Import Records"]
+    C --> D["Mark as Unconfirmed"]
+    D --> E["Different User Reviews"]
+    E --> F{"Valid?"}
+    F -->|"Yes"| G["Confirm Prices"]
+    F -->|"No"| H["Reject / Re-upload"]
+    G --> I["Prices Available for Valuation"]
+```
+
+### 6. End-of-Day (EOD) Processing
+
+```mermaid
+graph TD
+    A["EOD Trigger"] --> B["Calculate Cash Balances"]
+    B --> C["Update Valuations"]
+    C --> D["Calculate Fund Expenses"]
+    D --> E["Run Compliance Checks"]
+    E --> F["Generate Exposure Report"]
+    F --> G["Send Notifications"]
+    G --> H["Update Performance Data"]
+```
+
+### 7. Cash Transfer (Inter-Account)
+
+```mermaid
+sequenceDiagram
+    participant PM as Portfolio Manager
+    participant Sys as System
+
+    PM->>Sys: Initiate Transfer
+    Sys->>Sys: Validate Source Balance
+    
+    alt Multi-Currency
+        Sys->>Sys: Apply Exchange Rate
+    end
+    
+    Sys->>Sys: Create Outflow (Source Account)
+    Sys->>Sys: Create Inflow (Destination Account)
+    Sys->>Sys: Apply Bank Charges
+    Sys->>Sys: Generate Order Numbers
+    Sys->>Sys: Log Both Transactions
+```

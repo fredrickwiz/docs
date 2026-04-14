@@ -1,0 +1,57 @@
+### Middleware Stack
+
+```mermaid
+graph TD
+    Request["Incoming HTTP Request"]
+    EncCookies["EncryptCookies"]
+    TrimStr["TrimStrings"]
+    CSRF["VerifyCsrfToken"]
+    Trust["TrustProxies"]
+    XFrame["XFrameHeadersMiddleware"]
+    Auth["auth (Laravel built-in)"]
+    Session["CheckUserSession"]
+    Permission["CheckRoutePermission"]
+    Menu["FundMasterMenu"]
+    Controller["Controller Action"]
+
+    Request --> EncCookies
+    EncCookies --> TrimStr
+    TrimStr --> CSRF
+    CSRF --> Trust
+    Trust --> XFrame
+    XFrame --> Auth
+    Auth --> Session
+    Session --> Permission
+    Permission --> Menu
+    Menu --> Controller
+```
+
+### Middleware Details
+
+| Middleware | File | Purpose |
+|---|---|---|
+| `EncryptCookies` | `app/Http/Middleware/EncryptCookies.php` | Encrypts/decrypts cookie values |
+| `TrimStrings` | `app/Http/Middleware/TrimStrings.php` | Trims whitespace from request input |
+| `VerifyCsrfToken` | `app/Http/Middleware/VerifyCsrfToken.php` | CSRF token validation |
+| `TrustProxies` | `app/Http/Middleware/TrustProxies.php` | Trusted proxy configuration |
+| `XFrameHeadersMiddleware` | `app/Http/Middleware/XFrameHeadersMiddleware.php` | Sets `X-Frame-Options` header (clickjacking protection) |
+| `auth` | (Laravel built-in) | Checks user authentication |
+| `CheckUserSession` | `app/Http/Middleware/CheckUserSession.php` | Custom session validation (login hours, active status) |
+| `CheckRoutePermission` | `app/Http/Middleware/CheckRoutePermission.php` | Permission-based route access control via Laratrust |
+| `FundMasterMenu` | `app/Http/Middleware/FundMasterMenu.php` | Generates sidebar navigation menu based on user permissions |
+| `SessionDataCheckMiddleware` | `app/Http/Middleware/SessionDataCheckMiddleware.php` | Session data integrity validation |
+| `RedirectIfAuthenticated` | `app/Http/Middleware/RedirectIfAuthenticated.php` | Redirects logged-in users from guest routes |
+| `PreventRequestsDuringMaintenance` | `app/Http/Middleware/PreventRequestsDuringMaintenance.php` | Maintenance mode handler |
+| `ValidateSignature` | `app/Http/Middleware/ValidateSignature.php` | Signed URL validation |
+
+### Key Middleware: `CheckUserSession`
+
+This middleware enforces:
+- **Active Status Check:** Ensures the user's `is_active` flag is `true`
+- **Login Hours Enforcement:** Validates the current time is within `hour_in` and `hour_out`
+- **Login Days Enforcement:** Checks the current day is in the user's `login_days` JSON array
+- **Session Expiry:** Terminates expired sessions
+
+### Key Middleware: `FundMasterMenu`
+
+Dynamically builds the sidebar navigation by checking the authenticated user's permissions. Menu items are only shown if the user has the corresponding Laratrust permission. This ensures the UI reflects the user's actual access level.

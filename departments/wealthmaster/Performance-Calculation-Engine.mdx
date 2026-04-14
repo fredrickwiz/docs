@@ -1,0 +1,57 @@
+### Performance Metrics
+
+```mermaid
+graph TD
+    subgraph "Return Calculations"
+        HPR["Holding Period Return (HPR)"]
+        TWR["Time-Weighted Return (TWR)"]
+    end
+
+    subgraph "Inputs"
+        BV["Beginning Value"]
+        EV["Ending Value"]
+        CF["Cash Flows"]
+        MV["Market Valuations"]
+    end
+
+    subgraph "Dimensions"
+        ByClient["By Client"]
+        ByProduct["By Product"]
+        ByAssetClass["By Asset Class"]
+        ByInstrument["By Individual Instrument"]
+    end
+
+    BV --> HPR
+    EV --> HPR
+    CF --> HPR
+    HPR --> TWR
+    MV --> TWR
+
+    TWR --> ByClient
+    TWR --> ByProduct
+    TWR --> ByAssetClass
+    TWR --> ByInstrument
+```
+
+### HPR Formula
+
+```
+HPR = (Ending Value - Beginning Value - Net Cash Flows) / (Beginning Value + Weighted Cash Flows)
+```
+
+### TWR Formula
+
+```
+TWR = [(1 + HPR₁) x (1 + HPR₂) x ... x (1 + HPRₙ)] - 1
+```
+
+Where each HPR is calculated between cash flow events.
+
+### Performance Calculation Flow
+
+1. **Select Parameters:** Client, product, date range
+2. **Delete Existing Records:** Clear previous calculations for the range
+3. **Calculate Daily HPR:** For each day in range, compute the HPR
+4. **Compound Returns:** Chain HPRs to produce TWR
+5. **Store Results:** Save to `performance_calculations` table
+6. **Export:** Generate Excel reports via `PerformanceDataExport`

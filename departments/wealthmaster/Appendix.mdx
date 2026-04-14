@@ -1,0 +1,99 @@
+### A. Investment Instrument Types
+
+| ID | Code | Name | Description |
+|---|---|---|---|
+| 1 | EQUITY | Equities | Listed stocks/shares |
+| 2 | BOND | Bonds | Government & corporate bonds |
+| 3 | DEPOSIT | Deposits | Fixed & call deposits |
+| 4 | BILL | Treasury Bills | Government T-bills |
+| 5 | CP | Commercial Paper | Corporate commercial paper |
+| 6 | UT | Unit Trusts | Collective investment schemes |
+| 7 | RE | Real Estate | Property investments |
+| 8 | PE | Private Equity | Unlisted equity investments |
+| 9 | CASH | Cash | Cash and money market |
+| 10 | GF | Guaranteed Funds | Capital-guaranteed investments |
+
+### B. Transaction Types
+
+| Code | Name | Description |
+|---|---|---|
+| PURCHASE | Purchase | Buy an asset |
+| SALE | Sale | Sell an asset |
+| MATURITY | Maturity | Asset reaches maturity date |
+| ROLLOVER | Rollover | Reinvest maturing asset |
+| UPLIFT | Uplift | Withdraw/terminate deposit |
+| TRANSFER_IN | Transfer In | Receive from another portfolio |
+| TRANSFER_OUT | Transfer Out | Send to another portfolio |
+| RECEIPT | Receipt | Cash inflow |
+| PAYMENT | Payment | Cash outflow |
+
+### C. Transaction Statuses
+
+| Status | Description |
+|---|---|
+| `created` | Record created, pending confirmation |
+| `confirmed` | Confirmed by a second user |
+| `cancelled` | Cancelled before confirmation |
+| `reversed` | Confirmed then reversed |
+| `reversal_pending` | Reversal initiated, pending confirmation |
+
+### D. Transfer Modes
+
+| Mode | Description |
+|---|---|
+| CHEQUE | Bank cheque |
+| RTGS | Real-Time Gross Settlement |
+| EFT | Electronic Funds Transfer |
+| CASH | Physical cash |
+
+### E. Default Users (Development)
+
+| Email | Role | Password |
+|---|---|---|
+| `allan@wizglobal.co.ke` | superadministrator | (set during seeding) |
+| `lewis@wizglobal.co.ke` | superadministrator | (set during seeding) |
+
+### F. Key File Reference
+
+| Purpose | File Path |
+|---|---|
+| Application Entry | `public/index.php` |
+| Web Routes | `routes/web.php` |
+| API Routes | `routes/api.php` |
+| Main Layout | `resources/views/layouts/app.blade.php` |
+| Dashboard | `resources/views/home.blade.php` |
+| Auth Config | `config/auth.php` |
+| RBAC Config | `config/laratrust.php` |
+| Database Config | `config/database.php` |
+| Mail Config | `config/mail.php` |
+| Base Controller | `app/Http/Controllers/Controller.php` |
+| App Service Provider | `app/Providers/AppServiceProvider.php` |
+| User Model | `app/User.php` |
+| Client Model | `app/Models/Admin/Client.php` |
+| Product Model | `app/Models/Admin/Product.php` |
+| Compliance Service | `app/Services/ComplianceCalculationService.php` |
+| Audit Trait | `app/Traits/AuditsChanges.php` |
+| Database Seeder | `database/seeders/DatabaseSeeder.php` |
+
+### G. Glossary
+
+| Term | Definition |
+|---|---|
+| **Product** | An investment portfolio/account held by a client |
+| **Sub-Product** | A subdivision of a product for internal tracking |
+| **Firm** | A company listed on a stock exchange |
+| **Custodian** | An institution that holds securities on behalf of clients |
+| **Broker** | An intermediary that executes trades |
+| **ISIN** | International Securities Identification Number |
+| **VWAP** | Volume-Weighted Average Price |
+| **NAV** | Net Asset Value (for unit trusts) |
+| **TWR** | Time-Weighted Return |
+| **HPR** | Holding Period Return |
+| **Tenor** | Time remaining until maturity |
+| **Coupon** | Periodic interest payment on a bond |
+| **Accrued Interest** | Interest earned but not yet paid |
+| **Amortized Cost** | Cost basis adjusted for premium/discount amortization |
+| **Net Settlement** | Final amount after fees, taxes, and adjustments |
+| **EOD** | End of Day (daily processing) |
+| **RBAC** | Role-Based Access Control |
+| **Overdraw** | Withdrawing more than the available balance |

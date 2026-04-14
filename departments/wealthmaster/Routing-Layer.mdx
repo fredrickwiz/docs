@@ -1,0 +1,115 @@
+All routes are defined in `routes/web.php` (908 lines). The application uses route groups with middleware for organization and protection.
+
+### Route Architecture
+
+```mermaid
+graph LR
+    subgraph "Public Routes"
+        Login["/login"]
+        PwdReset["/password/*"]
+    end
+
+    subgraph "Authenticated Routes (auth + user.session)"
+        Home["/home"]
+        
+        subgraph "Admin"
+            Clients["/admin/clients"]
+            Products["/admin/products"]
+            Bonds["/admin/bonds"]
+            Firms["/admin/firms"]
+            Brokers["/admin/brokers"]
+            Markets["/admin/markets"]
+            Custodians["/admin/custodians"]
+            Institutions["/admin/institutions"]
+            UnitTrusts["/admin/unit-trusts"]
+            Bills["/admin/bills"]
+            Papers["/admin/papers"]
+        end
+
+        subgraph "Trading"
+            Equities["/trading/equities"]
+            BondTrade["/trading/bonds"]
+            Deposits["/trading/deposits"]
+            BillTrade["/trading/bills"]
+            CPTrade["/trading/papers"]
+            CashTx["/trading/cash"]
+        end
+
+        subgraph "Valuation & Reports"
+            Valuation["/valuation"]
+            Performance["/performance"]
+            Reports["/reports"]
+        end
+
+        subgraph "Operations"
+            Banking["/banks"]
+            Prices["/prices"]
+            Expenses["/expenses"]
+            Charges["/charges"]
+            ExRates["/exchange-rates"]
+        end
+
+        subgraph "System"
+            ACL["/acl/*"]
+            Settings["/settings"]
+            Audit["/audit"]
+            Approval["/approval"]
+        end
+    end
+```
+
+### Route Groups Summary
+
+| Group Prefix | Controller Namespace | Purpose | Key Routes |
+|---|---|---|---|
+| `/` | `Auth\` | Authentication | `login`, `logout`, `password/reset` |
+| `/home` | `HomeController` | Dashboard | Dashboard with maturity widgets |
+| `/admin/clients` | `Admin\ClientController` | Client CRUD | `index`, `create`, `store`, `update` |
+| `/admin/products` | `Admin\ProductController` | Product/Portfolio CRUD | Full CRUD + regulation management |
+| `/admin/bonds` | `Admin\BondController` | Bond master data | CRUD + coupon date generation |
+| `/admin/firms` | `Admin\FirmController` | Equity firm management | CRUD with sector/market assignment |
+| `/admin/brokers` | `Admin\BrokerController` | Broker management | CRUD with market assignment |
+| `/admin/unit-trusts` | `Admin\UnitTrustController` | Unit trust funds | CRUD + price updates |
+| `/admin/bills` | `Admin\BillController` | T-bill management | CRUD |
+| `/admin/papers` | `Admin\CommercialPaperController` | CP management | CRUD |
+| `/trading/equities` | `Trading\EquityTransactionController` | Equity transactions | Purchase, sale, confirmation, reversal |
+| `/trading/bonds` | `Trading\BondTransactionController` | Bond transactions | Purchase, sale, maturity handling |
+| `/trading/deposits` | `Trading\DepositTransactionController` | Deposit transactions | Placement, uplift, rollover, maturity |
+| `/trading/bills` | `Trading\BillTransactionController` | T-bill transactions | Purchase, maturity, confirmation |
+| `/trading/papers` | `Trading\CPTransactionController` | CP transactions | Purchase, maturity, confirmation |
+| `/trading/cash` | `Trading\CashTransactionController` | Cash transactions | Transfer, receipt, payment, reversal |
+| `/valuation` | `Valuation\ValuationController` | Valuations | Generate, view, export |
+| `/performance` | `Performance\*` | Performance analytics | Calculate TWR, HPR by range |
+| `/reports` | `Reports\*` | Reporting | Valuation, exposure, performance reports |
+| `/prices` | `Prices\*` | Price management | Import, confirm equity/bond/UT prices |
+| `/banks` | `Banking\BankController` | Bank management | CRUD with tier assignment |
+| `/expenses` | `Expenses\*` | Fund expenses | EOD fee calculation, confirmation |
+| `/charges` | `Charges\*` | Fee/charge setup | CRUD |
+| `/exchange-rates` | `ExchangeRates\*` | FX rates | Import, manage exchange rates |
+| `/acl/roles` | `Acl\RoleController` | Role management | CRUD with permission sync |
+| `/acl/permissions` | `Acl\PermissionController` | Permission management | CRUD |
+| `/acl/staff` | `Acl\EmployeeController` | Staff/user management | CRUD + activation |
+| `/settings` | `Settings\*` | System settings | Currencies, types, approval levels |
+| `/approval` | `Approval\*` | Approval workflows | Overdraw requests, approval matrices |
+| `/actions/dividends` | `Action\DividendController` | Dividend processing | Create, confirm, reverse |
+| `/actions/bonus` | `Action\BonusIssueController` | Bonus issues | Create, confirm |
+| `/actions/rights` | `Action\RightsIssueController` | Rights issues | Create, confirm |
+| `/actions/splits` | `Action\SplitIssueController` | Stock splits | Create, confirm |
+| `/audit` | `Audit\*` | Audit logs | View system/transaction logs |
+| `/asset-transfer` | `AssetTransfer\*` | Asset transfers | Inter-portfolio transfers |
+| `/integration` | `Integration\*` | Integrations | External system connections |
+| `/instructions` | `Instruction\*` | Trade instructions | Create, manage instructions |
+
+### Confirmation & Reversal Routes
+
+Almost every transaction type has dedicated confirmation and reversal routes:
+
+```
+/trading/equities/confirmations          GET    (list unconfirmed)
+/trading/equities/confirm                POST   (confirm transaction)
+/trading/equities/reversals              GET    (list reversals)
+/trading/equities/reverse                POST   (reverse transaction)
+/trading/equities/reversal-confirm       POST   (confirm reversal)
+```
+
+This pattern is consistent across equities, bonds, deposits, bills, commercial papers, and cash transactions.

@@ -1,0 +1,188 @@
+### Migration Organization
+
+Migrations are organized into subdirectories by feature:
+
+```
+database/migrations/
+├── (root)                     # Core tables (users, clients, products, firms, bonds, etc.)
+├── acc_status/                # Account status tracking
+├── asset_transfer/            # Portfolio transfer tables
+├── class/                     # Asset class management
+├── communication_groups/      # Email group tables
+├── cp/                        # Commercial paper tables
+├── db_mail/                   # Email database tables
+├── expenses/                  # Expense/fee tables
+├── fees/
+│   ├── administration/        # Fee administration tables
+│   └── names/                 # Fee nomenclature tables
+├── instructions/              # Trade instruction tables
+├── jobs/                      # Queue job tables
+├── limits/                    # Risk limit tables
+├── multi_currency/            # Currency support tables
+├── orders/                    # Trading order tables
+├── other_investments/
+│   └── unit_trusts/           # Unit trust specific tables
+├── performance/               # Performance tracking tables
+├── real_estate/               # Real estate tables
+├── realtime/                  # Real-time instrument tables
+├── regulator/                 # Regulatory data tables
+├── report/
+│   └── exposure/              # Exposure report tables
+├── reset/                     # Data reset procedure tables
+├── settlements/               # Settlement tables
+├── test/                      # Test data tables
+└── tiers/                     # Bank tier tables
+```
+
+### Key Table Schemas
+
+#### `users`
+```sql
+id, company_id, staff_no, email, name, password,
+is_active, login_days (JSON), first_date, last_date,
+hour_in, hour_out, activation_code, confirmed,
+last_seen_at, created_at, updated_at, deleted_at
+```
+
+#### `clients`
+```sql
+id, company_id, category_id, client_name,
+postal_address, email, telephone_no, mobile_no,
+physical_address, created_by, confirmed_by,
+created_at, updated_at, deleted_at
+```
+
+#### `products`
+```sql
+id, company_id, client_id, product_name,
+currency_id, custodian_id, category_id,
+description, account_number,
+created_by, confirmed_by,
+created_at, updated_at, deleted_at
+```
+
+#### `investment_transactions` (Master Transaction Table)
+```sql
+id, client_id, product_id, instrument_id,
+institution_id, broker_id, bond_id, firm_id,
+transaction_date, order_no,
+face_value, amount, price, quantity,
+commission, balance, interest_amount,
+withholding_tax, net_settlement,
+is_reinvested, is_matured, is_sold,
+transacted_by, confirmed_by, cancelled_by,
+reversed_by, deleted_by,
+created_at, updated_at, deleted_at
+```
+
+#### `valuations`
+```sql
+id, transaction_type, transaction_date,
+client_id, instrument_id, product_id,
+bond_transaction_id, deposit_transaction_id,
+equity_transaction_id, bill_transaction_id,
+cp_transaction_id,
+face_value, book_value, amortized_cost,
+cost, price, interest_amount, yield,
+market_value, tenor, cash_flow,
+created_at, updated_at
+```
+
+#### `trading_orders`
+```sql
+id, client_id, product_id, instrument_id,
+firm_id, broker_id, bond_id, bill_id, paper_id,
+order_date, order_no, quantity, price,
+book_value, status (OPEN),
+market_type, created_by, confirmed_by,
+confirmed_at, cancelled_by,
+created_at, updated_at, deleted_at
+```
+
+### Seeders
+
+The `DatabaseSeeder` orchestrates all seeders in this order:
+
+```php Expandable
+$this->call([
+    // 1. Infrastructure
+    CountryTableSeeder::class,
+    CountyTableSeeder::class,
+    TownTableSeeder::class,
+    CurrencyTableSeeder::class,
+    CompanyTableSeeder::class,
+    
+    // 2. Investment Setup
+    StockMarketTableSeeder::class,
+    FirmSectorTableSeeder::class,
+    InvestmentInstrumentTableSeeder::class,
+    InvestmentTransactionTypeTableSeeder::class,
+    BondTypeTableSeeder::class,
+    BondClassificationTableSeeder::class,
+    DepositTypeTableSeeder::class,
+    CouponRateTypeTableSeeder::class,
+    
+    // 3. Institutions
+    BankTableSeeder::class,
+    BrokerTableSeeder::class,
+    CustodianTableSeeder::class,
+    InstitutionTableSeeder::class,
+    
+    // 4. Client & Products
+    ClientCategoryTableSeeder::class,
+    ProductCategoryTableSeeder::class,
+    ClientTableSeeder::class,
+    ProductTableSeeder::class,
+    
+    // 5. Cash & Fee Setup
+    CashAccountingTypeTableSeeder::class,
+    CashTransactionActivityTableSeeder::class,
+    TransferModeTableSeeder::class,
+    RolloverComponentTableSeeder::class,
+    
+    // 6. Corporate Actions
+    DividendTypeTableSeeder::class,
+    DividendPaymentTypeTableSeeder::class,
+    
+    // 7. Access Control
+    LaratrustSeeder::class,
+    UserTableSeeder::class,
+    RolesTableSeeder::class,
+]);
+```
+
+### Seed Data Files
+
+JSON seed data is stored in `database/data/`:
+
+```
+database/data/
+├── banks.json
+├── bond_classifications.json
+├── bond_types.json
+├── brokers.json
+├── cash_accounting_types.json
+├── cash_transaction_activities.json
+├── client_categories.json
+├── clients.json
+├── commodities.json
+├── countries.json
+├── counties.json
+├── coupon_rate_types.json
+├── currencies.json
+├── custodians.json
+├── deposit_types.json
+├── dividend_payment_types.json
+├── dividend_types.json
+├── firm_sectors.json
+├── institutions.json
+├── investment_instruments.json
+├── investment_transaction_types.json
+├── product_categories.json
+├── products.json
+├── rollover_components.json
+├── stock_markets.json
+├── towns.json
+├── transfer_modes.json
+└── ...
+```

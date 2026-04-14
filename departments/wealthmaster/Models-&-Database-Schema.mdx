@@ -1,0 +1,158 @@
+### Entity Relationship Diagram (Core)
+
+```mermaid
+erDiagram
+    COMPANY ||--o{ CLIENT : "has many"
+    COMPANY ||--o{ EMPLOYEE : "has many"
+    COMPANY ||--o{ USER : "has many"
+    COMPANY ||--o{ PRODUCT : "has many"
+    
+    CLIENT ||--o{ PRODUCT : "has many"
+    CLIENT }o--|| CLIENT_CATEGORY : "belongs to"
+    
+    PRODUCT }o--|| CUSTODIAN : "belongs to"
+    PRODUCT }o--|| CURRENCY : "denominated in"
+    PRODUCT }o--|| PRODUCT_CATEGORY : "belongs to"
+    PRODUCT ||--o{ SUB_PRODUCT : "has many"
+    
+    PRODUCT ||--o{ EQUITY_TRANSACTION : "has many"
+    PRODUCT ||--o{ BOND_TRANSACTION : "has many"
+    PRODUCT ||--o{ DEPOSIT_TRANSACTION : "has many"
+    PRODUCT ||--o{ BILL_TRANSACTION : "has many"
+    PRODUCT ||--o{ CP_TRANSACTION : "has many"
+    PRODUCT ||--o{ UT_TRANSACTION : "has many"
+    PRODUCT ||--o{ CASH_TRANSACTION : "has many"
+    PRODUCT ||--o{ VALUATION : "has many"
+    PRODUCT ||--o{ NET_SETTLEMENT : "has many"
+    PRODUCT ||--o{ FUND_EXPENSE : "has many"
+    
+    FIRM }o--|| STOCK_MARKET : "listed on"
+    FIRM }o--|| FIRM_SECTOR : "belongs to"
+    FIRM ||--o{ FIRM_PRICE : "has many"
+    FIRM ||--o{ EQUITY_TRANSACTION : "has many"
+    FIRM ||--o{ DIVIDEND : "has many"
+    FIRM ||--o{ BONUS_ISSUE : "has many"
+    
+    BOND }o--|| BOND_TYPE : "belongs to"
+    BOND }o--|| INSTITUTION : "issued by"
+    BOND }o--|| COUPON_RATE_TYPE : "rate type"
+    BOND ||--o{ BOND_TRANSACTION : "has many"
+    BOND ||--o{ BOND_PRICE : "has many"
+    
+    BANK ||--o{ DEPOSIT_TRANSACTION : "has many"
+    BANK }o--|| TOWN : "located in"
+    
+    STOCK_MARKET }o--|| CURRENCY : "trades in"
+    
+    USER }o--|| COMPANY : "belongs to"
+    USER }o--o{ ROLE : "has many (pivot)"
+    ROLE }o--o{ PERMISSION : "has many (pivot)"
+    
+    VALUATION }o--|| INVESTMENT_INSTRUMENT : "asset class"
+    
+    TRADING_ORDER }o--|| PRODUCT : "belongs to"
+    TRADING_ORDER }o--|| FIRM : "instrument"
+    TRADING_ORDER }o--|| BROKER : "executed by"
+```
+
+### Core Models Reference
+
+#### Client & Portfolio Domain
+
+| Model | Table | Key Relationships | Description |
+|---|---|---|---|
+| `Admin\Client` | `clients` | belongsTo: Company, ClientCategory; hasMany: Products | Institutional or individual client |
+| `Admin\Product` | `products` | belongsTo: Client, Custodian, Currency, Category; hasMany: all transactions, valuations | Investment portfolio/account |
+| `Admin\SubProduct` | `sub_products` | belongsTo: Product | Sub-account within a product |
+| `Settings\ClientCategory` | `client_categories` | hasMany: Clients | Client classification (Individual, Corporate, Trust, etc.) |
+| `Settings\ProductCategory` | `product_categories` | hasMany: Products | Product classification |
+
+#### Investment Instrument Domain
+
+| Model | Table | Key Relationships | Description |
+|---|---|---|---|
+| `Admin\Firm` | `firms` | belongsTo: StockMarket, FirmSector; hasMany: Dividends, Transactions | Listed equity company |
+| `Admin\Bond` | `bonds` | belongsTo: BondType, Institution, CouponRateType; hasMany: BondTransactions | Fixed income instrument |
+| `Admin\UnitTrust` | `unit_trusts` | belongsTo: Currency; hasMany: UnitTrustTransactions | Collective investment scheme |
+| `Banking\Bank` | `banks` | belongsTo: Town; hasMany: Deposits, Bonds | Financial institution |
+| `Admin\Bill` | `bills` | hasMany: BillTransactions | Treasury bill instrument |
+| `Admin\CommercialPaper` | `commercial_papers` | hasMany: CPTransactions | Commercial paper instrument |
+| `Admin\Broker` | `brokers` | belongsTo: StockMarket; hasMany: TradingOrders | Stock broker |
+| `Admin\Custodian` | `custodians` | hasMany: Products | Securities custodian |
+| `Admin\Institution` | `institutions` | hasMany: Bonds | Bond issuing institution |
+
+#### Transaction Domain
+
+| Model | Table | Key Fields | Description |
+|---|---|---|---|
+| `Admin\EquityTransaction` | `equity_transactions` | quantity, price, commission, stamp_duty, consideration, net_settlement | Equity buy/sell |
+| `Admin\BondTransaction` | `bond_transactions` | face_value, price, book_value, commission, interest_payment, net_settlement | Bond buy/sell/maturity |
+| `Admin\DepositTransaction` | `deposit_transactions` | amount, interest_rate, tenor_in_days, maturity_date, is_reinvested, is_matured | Deposit placement/uplift |
+| `Admin\BillTransaction` | `bill_transactions` | face_value, price, discount, net_settlement | T-bill transactions |
+| `Admin\CPTransaction` | `commercial_paper_transactions` | face_value, price, commission, net_settlement | CP transactions |
+| `Cash\CashTransaction` | `cash_transactions` | transaction_amount, exchange_rate, bank_charges, net_settlement | Cash movement |
+
+#### Common Transaction Fields
+
+Every transaction model shares these tracking fields:
+
+```
+transacted_by    → User who created the transaction
+confirmed_by     → User who confirmed (different from creator)
+confirmed_date   → Timestamp of confirmation
+cancelled_by     → User who cancelled
+reversed_by      → User who reversed
+deleted_by       → User who soft-deleted
+order_no         → Unique transaction reference number
+```
+
+#### Valuation & Performance Domain
+
+| Model | Table | Key Fields | Description |
+|---|---|---|---|
+| `Admin\Valuation` | `valuations` | face_value, book_value, cost, price, market_value, yield, amortized_cost | Asset valuation record |
+| `Reporting\PerformanceCalculation` | `performance_calculations` | Polymorphic (instrumentable) | TWR/HPR calculations |
+| `Prices\FirmPrice` | `firm_prices` | date, previous_price, high, low, vwap | Equity pricing data |
+| `Prices\BondPrice` | `bond_prices` | date, price, yield | Bond pricing data |
+| `Prices\UnitTrustPrice` | `unit_trust_prices` | date, nav_price | Unit trust NAV |
+
+#### Polymorphic Relationships
+
+Several models use Laravel's polymorphic relationships:
+
+```php
+// PerformanceCalculation - can belong to any instrument
+public function instrumentable()
+{
+    return $this->morphTo();
+}
+
+// Firm, Bond, Bank all have:
+public function performanceCalculations()
+{
+    return $this->morphMany(PerformanceCalculation::class, 'instrumentable');
+}
+
+// TradeInstruction - polymorphic to any instrument
+public function instrumentable()
+{
+    return $this->morphTo();
+}
+
+// AssetTransfer - polymorphic to any instrument
+public function instrumentable()
+{
+    return $this->morphTo();
+}
+```
+
+#### Access Control Domain
+
+| Model | Table | Description |
+|---|---|---|
+| `Acl\Role` | `roles` | User roles (superadministrator, administrator, user) |
+| `Acl\Permission` | `permissions` | Granular permissions |
+| `Acl\Employee` | `employees` | Staff records (linked to users) |
+| `User` | `users` | Authentication users with company_id, login restrictions |
+| `Security\PasswordSecurity` | `password_securities` | Password expiry tracking |
+| `Security\PasswordHistory` | `password_histories` | Password reuse prevention |

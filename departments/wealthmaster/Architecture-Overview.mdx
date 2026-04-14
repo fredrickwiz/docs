@@ -1,0 +1,94 @@
+## 2. Architecture Overview
+
+Wealth Master follows a **layered MVC architecture** with service and trait patterns for cross-cutting business logic.
+
+### High-Level Architecture
+
+```mermaid
+graph TB
+    subgraph "Client Layer"
+        Browser["Web Browser"]
+    end
+
+    subgraph "Presentation Layer"
+        Blade["Blade Templates (521 views)"]
+        JS["JavaScript / jQuery / DataTables"]
+        CSS["Bootstrap 4 / SCSS"]
+    end
+
+    subgraph "Application Layer"
+        Routes["Route Definitions (web.php / api.php)"]
+        MW["Middleware Pipeline"]
+        Controllers["Controllers (140+)"]
+        FormReq["Form Requests (50+)"]
+    end
+
+    subgraph "Business Logic Layer"
+        Services["Services (4)"]
+        Traits["Traits (16)"]
+        Jobs["Queued Jobs (4)"]
+        Events["Events & Notifications"]
+        Mail["Mail Classes (9)"]
+    end
+
+    subgraph "Data Layer"
+        Models["Eloquent Models (128+)"]
+        Migrations["Migrations (106+)"]
+        Seeders["Seeders (31)"]
+    end
+
+    subgraph "Infrastructure"
+        MySQL["MySQL / PostgreSQL"]
+        Redis["Redis Cache"]
+        Queue["Queue Worker"]
+        SMTP["SMTP / Mailgun"]
+    end
+
+    Browser --> Blade
+    Blade --> JS
+    Blade --> CSS
+    Browser --> Routes
+    Routes --> MW
+    MW --> Controllers
+    Controllers --> FormReq
+    Controllers --> Services
+    Controllers --> Traits
+    Controllers --> Models
+    Services --> Models
+    Traits --> Models
+    Jobs --> Services
+    Jobs --> Mail
+    Events --> Mail
+    Models --> MySQL
+    Models --> Redis
+    Jobs --> Queue
+    Mail --> SMTP
+```
+
+### Request Lifecycle
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant R as Router
+    participant M as Middleware
+    participant C as Controller
+    participant S as Service/Trait
+    participant E as Eloquent Model
+    participant DB as Database
+
+    B->>R: HTTP Request
+    R->>M: Route Match
+    M->>M: auth (session check)
+    M->>M: user.session (session validation)
+    M->>M: CheckRoutePermission
+    M->>M: FundMasterMenu (inject menu)
+    M->>C: Dispatch to Controller
+    C->>S: Business Logic
+    S->>E: Query/Mutate
+    E->>DB: SQL
+    DB-->>E: Result Set
+    E-->>S: Collection/Model
+    S-->>C: Processed Data
+    C-->>B: Blade View / JSON Response
+```

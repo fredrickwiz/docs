@@ -1,0 +1,70 @@
+### Isolation Strategy
+
+Wealth Master uses **row-level tenancy** — all major tables have a `company_id` column, and all queries are filtered by the authenticated user's company.
+
+```mermaid
+graph TD
+    subgraph "Company A"
+        CA_Users["Users"]
+        CA_Clients["Clients"]
+        CA_Products["Products"]
+        CA_Transactions["Transactions"]
+    end
+
+    subgraph "Company B"
+        CB_Users["Users"]
+        CB_Clients["Clients"]
+        CB_Products["Products"]
+        CB_Transactions["Transactions"]
+    end
+
+    subgraph "Shared Database"
+        DB["Single Database<br>company_id on every row"]
+    end
+
+    CA_Users --> DB
+    CA_Clients --> DB
+    CA_Products --> DB
+    CA_Transactions --> DB
+    CB_Users --> DB
+    CB_Clients --> DB
+    CB_Products --> DB
+    CB_Transactions --> DB
+```
+
+### How Isolation Is Enforced
+
+```php
+// Every controller query includes company_id filter
+$clients = Client::where('company_id', auth()->user()->company_id)->get();
+
+// Products scoped through company
+$products = Product::where('company_id', auth()->user()->company_id)
+    ->with('client', 'custodian', 'currency')
+    ->get();
+
+// Transactions always filtered
+$transactions = CashTransaction::where('company_id', auth()->user()->company_id)
+    ->where('client_id', $clientId)
+    ->get();
+```
+
+### Company Model Relationships
+
+The `Company` model is the root of the tenancy tree:
+
+```
+Company
+├── hasMany: Users
+├── hasMany: Employees
+├── hasMany: Clients
+│   └── hasMany: Products
+│       └── hasMany: Transactions (all types)
+├── hasMany: CashTransactions
+├── hasMany: BondTransactions
+├── hasMany: EquityTransactions
+├── hasMany: Expenses
+├── hasMany: NetSettlements
+├── hasMany: Regulations
+└── hasMany: PerformanceCalculations
+```

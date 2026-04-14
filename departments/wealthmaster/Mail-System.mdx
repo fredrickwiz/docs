@@ -1,0 +1,43 @@
+### Mailable Classes
+
+```mermaid
+graph TD
+    subgraph "Trading Order Emails"
+        BO["BondOrder"]
+        EO["EquitiesOrder"]
+        EOQ["EquitiesOrdersQueue"]
+        DO["DepositOrder"]
+        TB["TBillOrder"]
+        CP["CPOrder"]
+    end
+
+    subgraph "Report Emails"
+        ES["ExposureSchedule"]
+    end
+
+    subgraph "Compliance Emails"
+        CBN["ComplianceBreachNotification"]
+    end
+
+    subgraph "Transaction Emails"
+        ET["EquityTrans"]
+    end
+
+    BO --> |"Attaches PDF"| PDF1["BondOrder.pdf"]
+    EO --> |"Attaches PDF"| PDF2["[order_no]-EquityOrder.pdf"]
+```
+
+### Email Configuration
+
+- **Driver:** SMTP via Mailgun
+- **Host:** `smtp.mailgun.org`
+- **Port:** 587 (TLS)
+- **Templates:** Blade markdown templates in `resources/views/emails/`
+
+### Trading Order Email Pattern
+
+All trading order emails follow the same pattern:
+1. Accept order data and optional PDF document
+2. Use Blade markdown template
+3. Attach PDF order confirmation
+4. Queue for async delivery (via `Queueable` trait)

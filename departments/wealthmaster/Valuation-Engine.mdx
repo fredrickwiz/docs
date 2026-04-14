@@ -1,0 +1,95 @@
+### Valuation Overview
+
+The valuation engine is the mathematical core of the system, calculating market values, book values, yields, and accrued interest across all asset classes.
+
+### Valuation Data Model
+
+```mermaid
+erDiagram
+    VALUATION {
+        bigint id
+        string transaction_type
+        date transaction_date
+        bigint client_id
+        bigint instrument_id
+        bigint product_id
+        bigint bond_transaction_id
+        bigint deposit_transaction_id
+        bigint equity_transaction_id
+        bigint bill_transaction_id
+        bigint cp_transaction_id
+        decimal face_value
+        decimal book_value
+        decimal amortized_cost
+        decimal cost
+        decimal price
+        decimal interest_amount
+        decimal yield
+        decimal market_value
+        integer tenor
+        decimal cash_flow
+    }
+
+    VALUATION }o--|| CLIENT : "belongs to"
+    VALUATION }o--|| PRODUCT : "belongs to"
+    VALUATION }o--|| INVESTMENT_INSTRUMENT : "asset class"
+```
+
+### Valuation by Asset Class
+
+| Asset Class | Key Metrics | Price Source |
+|---|---|---|
+| **Equities** | Market Value = Quantity x Price | `firm_prices` table (VWAP) |
+| **Bonds** | Book Value, Market Value, Accrued Interest, Amortized Cost | `bond_prices` table |
+| **Deposits** | Face Value, Accrued Interest (daily rate) | Calculated from interest rate and tenor |
+| **T-Bills** | Face Value, Discount, Market Value | Calculated from discount rate |
+| **Commercial Paper** | Face Value, Market Value | Price/yield from market data |
+| **Unit Trusts** | NAV x Units | `unit_trust_prices` table |
+| **Private Equity** | Latest Valuation | `private_equity_prices` table |
+| **Cash** | Current Balance | `cash_transactions` aggregation |
+
+### Accrued Interest Calculation
+
+From `DeriveAccruedInterestTrait`:
+
+```
+Accrued Interest = (Face Value x Coupon Rate x Days Since Last Coupon) / Day Count Basis
+
+Day Count Conventions:
+- ACT/360: Actual days / 360
+- ACT/365: Actual days / 365
+- ACT/ACT: Actual days / actual days in year
+- 30/360: 30-day months / 360
+```
+
+### Valuation Workflow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant VC as ValuationController
+    participant VT as ValuationsTrait
+    participant CT as CashTrait
+    participant EP as EquityPriceTrait
+    participant DB as Database
+
+    U->>VC: Select date range + product
+    VC->>VT: Fetch valuations
+    
+    par Parallel Calculations
+        VT->>DB: Query equity positions & prices
+        VT->>DB: Query bond positions & prices
+        VT->>DB: Query deposit positions
+        VT->>DB: Query T-bill positions
+        VT->>DB: Query CP positions
+        VT->>DB: Query unit trust positions
+    end
+
+    VC->>CT: getCurrentBalance()
+    CT->>DB: Sum cash inflows - outflows
+    
+    VC->>EP: Get latest prices
+    EP->>DB: Query firm_prices (handle weekends)
+    
+    VC-->>U: Render valuation report
+```
