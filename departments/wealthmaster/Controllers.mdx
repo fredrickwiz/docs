@@ -3,12 +3,14 @@
 ### Controller Organization Pattern
 
 Controllers follow a consistent domain-organized pattern:
+<Tree>
+  <Tree.Folder name="app/Http/Controllers" defaultOpen>
+    <Tree.Folder name="{Domain}" defaultOpen>
+        <Tree.File name="{Entity}Controller.php"></Tree.File>
+    </Tree.Folder>
+  </Tree.Folder>
+</Tree>
 
-```
-app/Http/Controllers/
-├── {Domain}/
-│   └── {Entity}Controller.php
-```
 
 Each controller typically implements:
 
