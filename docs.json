@@ -143,6 +143,17 @@
         ]
       },
       {
+        "tab": "Unitmaster",
+        "groups": [
+          {
+            "group": "Introduction",
+            "pages": [
+              "departments/unitmaster/introduction"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "PAM Docs",
         "groups": [
           {
