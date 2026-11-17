@@ -1,9 +1,11 @@
-## Last updated: 15th October, 2026
+## Last updated: 17th November, 2026
 Here are the active datasources you can connect to:
 
 <Tip>
 For info on how to connect to these datasources, please refer to the [Getting Started with PAM: Remote Access to Database Resources](https://docs.wizglobal.co.ke/pam/remote-database-access/getting-started) guide.
 </Tip>
+
+<Warning>You need to be connected to Cloudflare One to authorize PAM's Multi-Factor Authentication</Warning>
 
 **NOTE**: In DBeaver, you should use the **Database Resource Name** in the 'Database' field, **DO NOT** use the 'Actual DB Name' listed below.
 The 'Actual DB Name' is just listed here for you to see which DBs have been mapped to what Resource Names.
@@ -14,34 +16,34 @@ The 'Actual DB Name' is just listed here for you to see which DBs have been mapp
   <Tab title="PRODUCTION Databases">
     | Database Resource Name                | Accessible via 	| Actual DB Name    	|
     |:------------------------------------	|----------------	|-------------------	|
-    | Agency_Production                     | 206.81.23.42      | agency                |
-    | Globetec                           	| 206.81.23.42   	| fundmaster        	|
-    | Globetec_UM                           | 206.81.23.42      | unitmaster            |
-    | KURA_FM_DB                            | 206.81.23.42      | fundmaster            |
-    | KURA_MASTER_DB                        | 206.81.23.42      | unitmaster            |
-    | Kuza_FM_Production                 	| 206.81.23.42   	| fundmaster        	|
-    | Kuza_Prod_Replication_DB              | 206.81.23.42      | unitmaster            |
-    | Kuza_UM_Production                 	| 206.81.23.42   	| unitmaster        	|
-    | Loftycorban_Master_Database        	| 206.81.23.42   	| unitmaster        	|
-    | Loftycorban_Unitmaster_Replication 	| 206.81.23.42   	| unitmaster        	|
-    | Lofty_Fundamaster_Prod             	| 206.81.23.42   	| fundmaster        	|
-    | Lofty_Fundmaster_Replication          | 206.81.23.42      | fundmaster            |
-    | Tickets                               | 206.81.23.42      | tasks_manager         |
+    | Agency_Production                     | 10.135.0.20      | agency                |
+    | Globetec                           	| 10.135.0.20   	| fundmaster        	|
+    | Globetec_UM                           | 10.135.0.20      | unitmaster            |
+    | KURA_FM_DB                            | 10.135.0.20      | fundmaster            |
+    | KURA_MASTER_DB                        | 10.135.0.20      | unitmaster            |
+    | Kuza_FM_Production                 	| 10.135.0.20   	| fundmaster        	|
+    | Kuza_Prod_Replication_DB              | 10.135.0.20      | unitmaster            |
+    | Kuza_UM_Production                 	| 10.135.0.20   	| unitmaster        	|
+    | Loftycorban_Master_Database        	| 10.135.0.20   	| unitmaster        	|
+    | Loftycorban_Unitmaster_Replication 	| 10.135.0.20   	| unitmaster        	|
+    | Lofty_Fundamaster_Prod             	| 10.135.0.20   	| fundmaster        	|
+    | Lofty_Fundmaster_Replication          | 10.135.0.20      | fundmaster            |
+    | Tickets                               | 10.135.0.20      | tasks_manager         |
   </Tab>
   <Tab title="TEST Databases">
     | Database Resource Name              | Accessible via 	| Actual DB Name    	|
     |:------------------------------------|----------------	|-------------------	|
-    | fundguard_dev                       | 206.81.23.42    | fundguard           |
-    | Family_Office_Test_DB               | 206.81.23.42    | family_tree         |
-    | Globetec_Test_DB                    | 206.81.23.42    | unittrust           |
-    | KURA_FM_Test_DB                     | 206.81.23.42    | family_tree         |
-    | KURA_Test_DB                        | 206.81.23.42    | unittrust           |
-    | Kuza_Unitmaster_Test                | 206.81.23.42    | unittrust           |
-    | Loftycorban_Unitmaster_Test        	| 206.81.23.42   	| unitmaster_061026   |
-    | Lofty_Fundamaster_Test             	| 206.81.23.42   	| fundmaster        	|
-    | Unittrust_Upgrade_Test             	| 206.81.23.42   	| unittrust_upgrade 	|
-    | Wizglobal_Fundmaster_Test          	| 206.81.23.42   	| fundmaster        	|
-    | WizGlobal_Unitmaster_Test           | 206.81.23.42    | unittrust           |
+    | fundguard_dev                       | 10.135.0.20    | fundguard           |
+    | Family_Office_Test_DB               | 10.135.0.20    | family_tree         |
+    | Globetec_Test_DB                    | 10.135.0.20    | unittrust           |
+    | KURA_FM_Test_DB                     | 10.135.0.20    | family_tree         |
+    | KURA_Test_DB                        | 10.135.0.20    | unittrust           |
+    | Kuza_Unitmaster_Test                | 10.135.0.20    | unittrust           |
+    | Loftycorban_Unitmaster_Test        	| 10.135.0.20   	| unitmaster_061026   |
+    | Lofty_Fundamaster_Test             	| 10.135.0.20   	| fundmaster        	|
+    | Unittrust_Upgrade_Test             	| 10.135.0.20   	| unittrust_upgrade 	|
+    | Wizglobal_Fundmaster_Test          	| 10.135.0.20   	| fundmaster        	|
+    | WizGlobal_Unitmaster_Test           | 10.135.0.20    | unittrust           |
   </Tab>
 </Tabs>
 
@@ -52,27 +54,27 @@ The 'Actual DB Name' is just listed here for you to see which DBs have been mapp
     <Tab title="PRODUCTION Databases">
     | Database Resource Name        | Accessible via 	| Actual DB Name 	|
     |:----------------------------	|----------------	|----------------	|
-    | OMIK_Master_Database       	| 46.101.100.56  	| unittrust      	|
-    | OMIK_Replicated_Database   	| 46.101.100.56  	| unittrust      	|
-    | OMIMW_Master_Database      	| 46.101.100.56  	| unittrust      	|
-    | OMIMW_Replication_Database 	| 46.101.100.56  	| unittrust      	|
-    | OMISZ_Master_Database      	| 46.101.100.56  	| unittrust      	|
-    | OMISZ_Replication_Database 	| 46.101.100.56  	| unittrust      	|
-    | OMIU_Master_Database       	| 46.101.100.56  	| unitmaster     	|
-    | OMIU_Replication_Database  	| 46.101.100.56  	| unitmaster     	|
-    | OMIZW_Master_Database      	| 46.101.100.56  	| unittrust      	|
-    | OMIZW_Replication_Database 	| 46.101.100.56  	| unittrust      	|
+    | OMIK_Master_Database       	| 10.135.0.23  	| unittrust      	|
+    | OMIK_Replicated_Database   	| 10.135.0.23  	| unittrust      	|
+    | OMIMW_Master_Database      	| 10.135.0.23  	| unittrust      	|
+    | OMIMW_Replication_Database 	| 10.135.0.23  	| unittrust      	|
+    | OMISZ_Master_Database      	| 10.135.0.23  	| unittrust      	|
+    | OMISZ_Replication_Database 	| 10.135.0.23  	| unittrust      	|
+    | OMIU_Master_Database       	| 10.135.0.23  	| unitmaster     	|
+    | OMIU_Replication_Database  	| 10.135.0.23  	| unitmaster     	|
+    | OMIZW_Master_Database      	| 10.135.0.23  	| unittrust      	|
+    | OMIZW_Replication_Database 	| 10.135.0.23  	| unittrust      	|
     </Tab>
 
     <Tab title="TEST Databases">
     | Database Resource Name        | Accessible via 	| Actual DB Name 	|
     |:----------------------------	|----------------	|----------------	|
-    | eswatini_test                 | 46.101.100.56     | eswatini          |
-    | Eswatini_Test_DB           	| 46.101.100.56  	| unittrust_esw  	|
-    | Malawi_120825_Test_DB         | 46.101.100.56     | malawi_120825     |
-    | Malawi_Test_DB             	| 46.101.100.56  	| malawi_080426  	|
-    | OMIK_Test_Database         	| 46.101.100.56  	| unittrust      	|
-    | OMIU_Test_Database         	| 46.101.100.56  	| unitmaster_omu 	|
-    | Zimbabwe_Test_DB           	| 46.101.100.56  	| zim_220326     	|
+    | eswatini_test                 | 10.135.0.23     | eswatini          |
+    | Eswatini_Test_DB           	| 10.135.0.23  	| unittrust_esw  	|
+    | Malawi_120825_Test_DB         | 10.135.0.23     | malawi_120825     |
+    | Malawi_Test_DB             	| 10.135.0.23  	| malawi_080426  	|
+    | OMIK_Test_Database         	| 10.135.0.23  	| unittrust      	|
+    | OMIU_Test_Database         	| 10.135.0.23  	| unitmaster_omu 	|
+    | Zimbabwe_Test_DB           	| 10.135.0.23  	| zim_220326     	|
     </Tab>
 </Tabs>
